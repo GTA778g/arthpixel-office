@@ -547,6 +547,7 @@
       <span class="stat-chip info">👁 Views: <b id="stViews">--</b></span>
       <span class="stat-chip">🎬 Videos: <b id="stVids">--</b></span>
       <span class="stat-chip warn">📅 Today: <b id="stToday">--</b></span>
+      <span class="stat-chip info" id="stBookChip">📚 Book: <b id="stBook">--</b></span>
       <span class="stat-chip" id="stRunChip">☁️ Cloud: <b id="stRun">--</b></span>
       <button class="stat-chip" id="refreshStatsBtn" style="cursor:pointer;">🔄 Refresh</button>
       <a class="stat-link" href="https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h" target="_blank" rel="noopener">Drive ↗</a>
@@ -728,14 +729,15 @@
     <div class="console">
       <div class="chips" id="quickChips">
         <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Aaj ka 3D Short khud banao</button>
-        <button class="chip" data-cmd="Aaj ka channel status batao views likes subscribers aur uploads">📊 Aaj ka Channel Status</button>
-        <button class="chip" data-cmd="Nifty BankNifty ke top 3 Shorts topic batao">💡 Top 3 Ideas</button>
-        <button class="chip" data-cmd="GitHub Actions ke pichle run ka status batao">☁️ Cloud Status</button>
+        <button class="chip" data-cmd="Konsi book chal rahi hai aur G-Drive ka status batao">📚 Konsi Book / G-Drive</button>
+        <button class="chip" data-cmd="UPLOAD_LATEST_DRIVE">⬆️ Latest Video Upload Karo</button>
+        <button class="chip" data-cmd="Aaj ka channel status batao views likes subscribers aur uploads">📊 Channel Status</button>
       </div>
       <div class="composer">
         <button class="mic-btn" id="micBtn" title="Speak directly in Hinglish">🎤</button>
-        <input class="msg-input" id="msgInput" type="text" placeholder="Seedha boliye ya likhiye (e.g. Aaj ka channel status batao)..." />
+        <input class="msg-input" id="msgInput" type="text" placeholder="Seedha boliye ya likhiye (e.g. Konsi book chal rahi hai?)..." />
         <select class="voice-mini" id="ttsVoiceSelect" title="3D Short Voice">
+          <option value="auto">Auto Mix</option>
           <option value="Puck">Puck (M)</option>
           <option value="Kore">Kore (F)</option>
           <option value="Aoede">Aoede (F)</option>
@@ -988,20 +990,73 @@
       return channelStats;
     }
 
+    let gdriveStatus = null;
+
+    async function loadGdriveStatus() {
+      // 1. Load public snapshot (always works even without PAT)
+      try {
+        const snap = await fetchTimeout("./gdrive_status.json?t=" + Date.now(), {}, 6000);
+        if (snap.ok) gdriveStatus = await snap.json();
+      } catch {}
+
+      // 2. If PAT is saved, overlay LIVE book_queue.json straight from GitHub repo!
+      if (cfg.pat && cfg.repo) {
+        try {
+          const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/contents/config/book_queue.json`, {
+            headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}` },
+          }, 7000);
+          if (r.ok) {
+            const meta = await r.json();
+            const q = JSON.parse(atob((meta.content || "").replace(/\s/g, "")));
+            const act = (q.books || []).find((b) => b.book_number === q.active_book_number) || (q.books || [])[0];
+            if (act) {
+              gdriveStatus = {
+                ...(gdriveStatus || {}),
+                total_books: q.total_books || (q.books || []).length,
+                videos_per_book: q.videos_per_book || 10,
+                total_videos_generated: q.total_videos_generated || 0,
+                active_book: {
+                  book_number: act.book_number,
+                  title: act.title,
+                  filename: act.filename,
+                  pages: act.pages,
+                  videos_done: act.videos_done,
+                  videos_target: act.videos_target || 10,
+                  used_topics: act.used_topics || [],
+                },
+                completed_books: (q.books || []).filter((b) => b.status === "completed").map((b) => ({ book_number: b.book_number, title: b.title })),
+                books: (q.books || []).map((b) => ({ book_number: b.book_number, title: b.title, filename: b.filename, videos_done: b.videos_done, videos_target: b.videos_target, status: b.status })),
+              };
+            }
+          }
+        } catch {}
+      }
+      renderBookBar();
+    }
+
+    function renderBookBar() {
+      const el = document.getElementById("stBook");
+      if (!el || !gdriveStatus || !gdriveStatus.active_book) return;
+      const ab = gdriveStatus.active_book;
+      el.textContent = `${ab.book_number}/${gdriveStatus.total_books} (${ab.videos_done}/${ab.videos_target})`;
+    }
+
     function renderStatsBar() {
       if (!channelStats) return;
       document.getElementById("stSubs").textContent = channelStats.subscribers.toLocaleString("en-IN");
       document.getElementById("stViews").textContent = channelStats.total_views.toLocaleString("en-IN");
       document.getElementById("stVids").textContent = channelStats.video_count.toLocaleString("en-IN");
       document.getElementById("stToday").textContent = `${channelStats.uploaded_today_ist} video`;
+      renderBookBar();
     }
 
     function buildStatsContextText() {
-      if (!channelStats) return "Channel stats unavailable right now.";
-      const recentLikes = (channelStats.recent_videos || []).reduce((a, v) => a + (v.likes || 0), 0);
-      const top = channelStats.top_recent_video;
-      const latest = (channelStats.recent_videos || [])[0];
-      return `LIVE YOUTUBE CHANNEL STATS (${channelStats.title} ${channelStats.handle}):
+      const chTxt = channelStats
+        ? (() => {
+            const recentLikes = (channelStats.recent_videos || []).reduce((a, v) => a + (v.likes || 0), 0);
+            const top = channelStats.top_recent_video;
+            const latest = (channelStats.recent_videos || [])[0];
+            return `LIVE YOUTUBE CHANNEL STATS (${channelStats.title} ${channelStats.handle}):
 - Subscribers: ${channelStats.subscribers}
 - Total Views: ${channelStats.total_views}
 - Total Videos: ${channelStats.video_count}
@@ -1010,6 +1065,21 @@
 - Latest video: "${latest?.title || "N/A"}" (${latest?.views || 0} views, ${latest?.likes || 0} likes)
 - Top recent video: "${top?.title || "N/A"}" (${top?.views || 0} views, ${top?.likes || 0} likes)
 - Updated: ${channelStats.updated_at_ist}`;
+          })()
+        : "Channel stats unavailable right now.";
+
+      const gdTxt =
+        gdriveStatus && gdriveStatus.active_book
+          ? `\n\nGOOGLE DRIVE & BOOK QUEUE STATUS (10 videos per PDF, auto-advance):
+- Active Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books}: "${gdriveStatus.active_book.title}" (${gdriveStatus.active_book.filename})
+- Progress in Active Book: ${gdriveStatus.active_book.videos_done}/${gdriveStatus.active_book.videos_target} videos done
+- Completed Books: ${(gdriveStatus.completed_books || []).length}/${gdriveStatus.total_books}
+- Remaining PDFs: ${Math.max(0, gdriveStatus.total_books - (gdriveStatus.completed_books || []).length)}
+- Videos saved in Drive 'YouTube Shorts' folder: ${(gdriveStatus.shorts_videos || []).length}
+- Topics already used in active book: ${(gdriveStatus.active_book.used_topics || []).join(" | ") || "None"}`
+          : "";
+
+      return chTxt + gdTxt;
     }
 
     function setActiveVisual(agentId, mode = "idle", text = "") {
@@ -1206,18 +1276,38 @@
     async function dispatchShort(topic) {
       const url = `https://github.com/${cfg.repo}/actions/workflows/${cfg.wf}`;
       if (!cfg.pat) return { ok: false, url, msg: "Settings me GitHub PAT (Actions: Read & Write) add karein!" };
-      const voice = document.getElementById("ttsVoiceSelect").value || cfg.voice || "Puck";
+      const voice = document.getElementById("ttsVoiceSelect").value || "auto";
       const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.wf}/dispatches`, {
         method: "POST",
         headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic, voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic: topic || "", voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
       }, 10000);
       if (r.status === 204 || r.ok) {
-        setTimeout(fetchRuns, 3500);
+        setTimeout(() => { fetchRuns(); loadGdriveStatus(); }, 3500);
         document.getElementById("stRun").textContent = "Rendering...";
-        return { ok: true, url, msg: `Done Boss! "${topic}" (${voice}) GitHub Actions par start ho gaya. Auto-upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
+        const bookHint = gdriveStatus?.active_book
+          ? `Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books} (${gdriveStatus.active_book.videos_done + 1}/${gdriveStatus.active_book.videos_target})`
+          : "Active Book";
+        const label = topic ? `"${topic}"` : `next fresh topic from ${bookHint}`;
+        return { ok: true, url, msg: `Done Boss! ${label} (${voice}, fresh 3D theme!) GitHub Actions par start ho gaya. Drive save + YouTube upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
       }
       return { ok: false, url, msg: `Trigger failed (HTTP ${r.status}). PAT permission check karein.` };
+    }
+
+    async function dispatchUploadFromDrive(videoRef = "latest") {
+      const wfName = "upload_from_drive.yml";
+      const url = `https://github.com/${cfg.repo}/actions/workflows/${wfName}`;
+      if (!cfg.pat) return { ok: false, url, msg: "Settings me GitHub PAT (Actions: Read & Write) add karein!" };
+      const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${wfName}/dispatches`, {
+        method: "POST",
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { video_ref: videoRef || "latest", privacy: cfg.privacy || "public" } }),
+      }, 10000);
+      if (r.status === 204 || r.ok) {
+        setTimeout(fetchRuns, 3000);
+        return { ok: true, url, msg: `Done Boss! Drive ka ${videoRef === "latest" ? "latest" : `"${videoRef}"`} video YouTube (${cfg.privacy}) par full SEO title, description & #Shorts ke saath upload hone lag gaya hai!` };
+      }
+      return { ok: false, url, msg: `Upload trigger failed (HTTP ${r.status}). PAT aur workflow check karein.` };
     }
 
     async function agentSpeakTurn(agentId, text, url = "") {
@@ -1230,8 +1320,20 @@
 
     function detectVideoIntent(txt) {
       const l = txt.toLowerCase();
-      if (/plan|report|idea|thumb|status|list|stats/.test(l) && !/short|video|वीडियो|reel/.test(l)) return false;
+      if (/upload\s*(kar|karo|kardo|kar do|now|to yt|to youtube)/.test(l)) return false;
+      if (/plan|report|idea|thumb|status|list|stats|konsi book|book/.test(l) && !/short|video|वीडियो|reel/.test(l)) return false;
       return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao", "reel banao", "khud banao", "खुद बनाओ", "generate short", "make short", "start render", "new short"].some((k) => l.includes(k));
+    }
+
+    function detectUploadIntent(txt) {
+      const l = txt.toLowerCase();
+      if (txt === "UPLOAD_LATEST_DRIVE") return true;
+      return /upload\s*(kar|karo|kardo|kar do|to youtube|to yt)|youtube\s*(par|pe)\s*(daal|upload)/.test(l);
+    }
+
+    function detectBookDriveIntent(txt) {
+      const l = txt.toLowerCase();
+      return ["konsi book", "kaun si book", "which book", "book status", "pdf", "g-drive", "gdrive", "google drive", "drive status", "drive me", "kitni book", "kitni pdf", "active book"].some((k) => l.includes(k));
     }
 
     function detectStatsIntent(txt) {
@@ -1253,13 +1355,21 @@
       if (busy) return;
       busy = true;
       try {
-        const chosen = explicitTopic || AUTO_TOPICS[Math.floor(Date.now() / 86400000) % AUTO_TOPICS.length];
-        pushLog("You", "user", explicitTopic ? `Launch Short: ${explicitTopic}` : "Aaj ka 3D Short khud chuno aur banao!");
-        await agentSpeakTurn("arjun", `Aaj ke liye best topic locked hai: "${chosen}"!`);
-        await agentSpeakTurn("kavya", `Iske liye Dark Navy + Neon Green high-CTR thumbnail hook ready hai!`);
-        const res = await dispatchShort(chosen);
+        await loadGdriveStatus();
+        const ab = gdriveStatus?.active_book;
+        pushLog("You", "user", explicitTopic ? `Launch Short: ${explicitTopic}` : "Aaj ka 3D Short active PDF book se khud banao!");
+        await agentSpeakTurn(
+          "arjun",
+          explicitTopic
+            ? `Topic locked hai: "${explicitTopic}"!`
+            : ab
+            ? `Book #${ab.book_number}/${gdriveStatus.total_books} "${ab.title}" se agla naya topic (#${ab.videos_done + 1}/${ab.videos_target}) pick kar raha hoon — zero repeat!`
+            : "Active PDF book se agla fresh unique topic pick kar raha hoon!"
+        );
+        await agentSpeakTurn("kavya", `Is video ke liye bilkul naya 3D color theme, caption style, aur camera angle rotate kiya hai!`);
+        const res = await dispatchShort(explicitTopic || "");
         await agentSpeakTurn("rohan", res.msg, res.url);
-        toast(res.ok ? "🚀 3D Short Rendering Started!" : "Check GitHub PAT in Settings");
+        toast(res.ok ? "🚀 Fresh 3D Short Rendering!" : "Check GitHub PAT in Settings");
       } finally {
         setActiveVisual("none");
         busy = false;
@@ -1281,6 +1391,22 @@
         return;
       }
 
+      if (detectUploadIntent(text)) {
+        busy = true;
+        pushLog("You", "user", text === "UPLOAD_LATEST_DRIVE" ? "Latest Google Drive video YouTube par upload karo!" : text);
+        try {
+          setActiveVisual("maya", "thinking");
+          const res = await dispatchUploadFromDrive("latest");
+          await agentSpeakTurn("maya", res.msg, res.url);
+          toast(res.ok ? "⬆️ YouTube Upload Started!" : "Check GitHub PAT in Settings");
+        } finally {
+          setActiveVisual("none");
+          busy = false;
+          if (liveCallMode) setTimeout(startListeningSafe, 350);
+        }
+        return;
+      }
+
       if (detectVideoIntent(text) && cfg.autopilot) {
         const cleaned = text
           .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|generate|create|make|render).*/i, "")
@@ -1293,12 +1419,30 @@
       busy = true;
       pushLog("You", "user", text);
       try {
+        // Instant 0.1s REAL answer for Google Drive / Active Book questions!
+        if (detectBookDriveIntent(text)) {
+          setActiveVisual("arjun", "thinking");
+          await loadGdriveStatus();
+          if (gdriveStatus && gdriveStatus.active_book) {
+            const ab = gdriveStatus.active_book;
+            const doneBooks = (gdriveStatus.completed_books || []).length;
+            const remBooks = Math.max(0, gdriveStatus.total_books - doneBooks);
+            const drvCount = (gdriveStatus.shorts_videos || []).length;
+            const ans = `Boss, abhi Book #${ab.book_number}/${gdriveStatus.total_books} chal rahi hai: "${ab.title}" (${ab.videos_done}/${ab.videos_target} videos done). 10 videos poore hote hi automatically next book par jump hoga! Completed books: ${doneBooks}, Bachi hui PDFs: ${remBooks}. Drive ke 'YouTube Shorts' folder mein abhi ${drvCount} videos ready hain.`;
+            await agentSpeakTurn("arjun", ans, gdriveStatus.shorts_folder_url || "");
+            return;
+          }
+        }
+
         // Instant 0.1s REAL answer for Channel Status questions!
         if (detectStatsIntent(text)) {
           setActiveVisual("maya", "thinking");
-          await Promise.allSettled([loadChannelStats(), fetchRuns()]);
+          await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]);
           const runsNote = lastRuns.length
             ? ` Latest Cloud Run #${lastRuns[0].run_number}: ${lastRuns[0].status === "completed" ? lastRuns[0].conclusion : lastRuns[0].status}.`
+            : "";
+          const bookNote = gdriveStatus?.active_book
+            ? ` Active Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books} (${gdriveStatus.active_book.videos_done}/${gdriveStatus.active_book.videos_target}).`
             : "";
           if (channelStats) {
             const top = channelStats.top_recent_video;
@@ -1307,7 +1451,7 @@
             const cleanLatestTitle = latest ? latest.title.replace(/\s*#shorts\b/ig, "").trim() : "";
             const latestNote = latest ? ` Latest video "${cleanLatestTitle}" par ${latest.views || 0} views aur ${latest.likes || 0} likes hain.` : "";
             const topNote = top ? ` Top recent video: ${top.views || 0} views (${top.likes || 0} likes).` : "";
-            const ans = `Boss, ${channelStats.title} par abhi ${channelStats.subscribers} subscribers, ${channelStats.total_views.toLocaleString("en-IN")} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain! Recent ${Math.min(8, (channelStats.recent_videos || []).length)} videos par total ${recentLikes} likes hain.${latestNote}${topNote}${runsNote}`;
+            const ans = `Boss, ${channelStats.title} par abhi ${channelStats.subscribers} subscribers, ${channelStats.total_views.toLocaleString("en-IN")} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain! Recent ${Math.min(8, (channelStats.recent_videos || []).length)} videos par total ${recentLikes} likes hain.${latestNote}${topNote}${bookNote}${runsNote}`;
             await agentSpeakTurn("maya", ans, lastRuns[0]?.html_url || "");
             return;
           }
@@ -1454,7 +1598,7 @@
     document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => handleSend(c.dataset.cmd));
     document.getElementById("sendBtn").onclick = () => handleSend();
     document.getElementById("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
-    document.getElementById("refreshStatsBtn").onclick = async () => { await loadChannelStats(); await fetchRuns(); toast("🔄 Live Stats Updated!"); };
+    document.getElementById("refreshStatsBtn").onclick = async () => { await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]); toast("🔄 Live Stats & Drive Book Updated!"); };
     document.getElementById("autoModeBtn").onclick = () => { cfg.autopilot = !cfg.autopilot; saveCfg(); toast(`Autopilot ${cfg.autopilot ? "ON" : "OFF"}`); };
     document.getElementById("autoSpeakBtn").onclick = () => { cfg.autoSpeak = !cfg.autoSpeak; saveCfg(); toast(`Voice ${cfg.autoSpeak ? "ON" : "OFF"}`); };
     document.getElementById("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -1491,18 +1635,18 @@
       cfg.publish = document.getElementById("cfgPublish").checked;
       saveCfg();
       document.getElementById("settingsModal").classList.remove("open");
-      await loadChannelStats();
-      await fetchRuns();
+      await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]);
       toast("✅ Saved & Live Data Loaded!");
     };
 
     // Boot
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-    document.getElementById("ttsVoiceSelect").value = cfg.voice || "Puck";
+    document.getElementById("ttsVoiceSelect").value = cfg.voice || "auto";
     refreshHud();
     initSpeech();
     renderDrawer();
     loadChannelStats();
+    loadGdriveStatus();
     fetchRuns();
   </script>
 </body>

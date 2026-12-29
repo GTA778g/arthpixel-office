@@ -1,0 +1,201 @@
+{
+  "updated_at_ist": "2026-12-29 14:49 IST",
+  "books_folder_id": "1n3DwmXC1Vc2ATxkIPRW7UlEUqvx62kbU",
+  "books_folder_url": "https://drive.google.com/drive/folders/1n3DwmXC1Vc2ATxkIPRW7UlEUqvx62kbU",
+  "shorts_folder_id": "1bsaCY1orIR88exSDEhB63Az0ZyLval6h",
+  "shorts_folder_url": "https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h",
+  "cloud_folder_id": "1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g",
+  "cloud_folder_url": "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g",
+  "total_books": 20,
+  "videos_per_book": 10,
+  "total_videos_generated": 2,
+  "active_book": {
+    "book_number": 1,
+    "title": "nifty bank nifty option trading strategies candlesticks patterns",
+    "filename": "nifty_bank_nifty_option_trading_strategies_candlesticks_patterns.pdf",
+    "pages": 54,
+    "videos_done": 2,
+    "videos_target": 10,
+    "used_topics": [
+      "BankNifty Breakout Retest Strategy: Fake Breakout Se Bacho",
+      "Nifty 15 Min Opening Range Breakout (ORB) Setup Explained"
+    ]
+  },
+  "completed_books": [],
+  "books": [
+    {
+      "book_number": 1,
+      "title": "nifty bank nifty option trading strategies candlesticks patterns",
+      "filename": "nifty_bank_nifty_option_trading_strategies_candlesticks_patterns.pdf",
+      "videos_done": 2,
+      "videos_target": 10,
+      "status": "active"
+    },
+    {
+      "book_number": 2,
+      "title": "Option 1 the bhagvat gita",
+      "filename": "Option 1 the bhagvat gita.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 3,
+      "title": "Option 2",
+      "filename": "Option 2.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 4,
+      "title": "option 3",
+      "filename": "option 3.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 5,
+      "title": "option 4",
+      "filename": "option 4.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 6,
+      "title": "option 5",
+      "filename": "option 5.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 7,
+      "title": "option selling 2",
+      "filename": "option selling 2.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 8,
+      "title": "Option Selling 3",
+      "filename": "Option_Selling 3.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 9,
+      "title": "predict the next bull or bear market and win how to use key indicators",
+      "filename": "predict_the_next_bull_or_bear_market_and_win_how_to_use_key_indicators.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 10,
+      "title": "Price Action Setup Ebook",
+      "filename": "Price Action Setup Ebook.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 11,
+      "title": "scalping is fun 2 part 2 practical examples",
+      "filename": "scalping-is-fun-2-part-2-practical-examples.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 12,
+      "title": "scalping is fun 3 part 3 how do i rate my trading results",
+      "filename": "scalping-is-fun-3-part-3-how-do-i-rate-my-trading-results.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 13,
+      "title": "scalping is fun 4 part 4 trading is flow business (1)",
+      "filename": "scalping-is-fun-4-part-4-trading-is-flow-business (1).pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 14,
+      "title": "scalping is fun part 1 fast trading with the heikin ashi chart 1",
+      "filename": "scalping_is_fun_part_1_fast_trading_with_the_heikin_ashi_chart_1.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 15,
+      "title": "scalping trading strategies free pdf",
+      "filename": "scalping_trading_strategies_free_pdf.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 16,
+      "title": "scalping trading top 5 strategies making",
+      "filename": "scalping_trading_top_5_strategies_making.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 17,
+      "title": "Selling Option 1",
+      "filename": "Selling_Option 1.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 18,
+      "title": "Short Term Trading Strategies That Work Larry Connors, Cesar Alvarez",
+      "filename": "Short_Term_Trading_Strategies_That_Work_Larry_Connors,_Cesar_Alvarez.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 19,
+      "title": "the indicator scalping playbook marcello",
+      "filename": "the_indicator_scalping_playbook_marcello.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    },
+    {
+      "book_number": 20,
+      "title": "Trading Psychology Hindi",
+      "filename": "Trading Psychology Hindi-.pdf",
+      "videos_done": 0,
+      "videos_target": 10,
+      "status": "pending"
+    }
+  ],
+  "shorts_videos": [
+    {
+      "id": "13UFi0k9dkIQ_QAIaFWvbcYym2CL8J7qg",
+      "name": "Short_01_BankNifty_PRO_3D_60s.mp4",
+      "size_mb": 12.62,
+      "modified": "2026-12-29T06:37:20.604Z"
+    },
+    {
+      "id": "19AMdyd-lWqfHWfbUsYCtwgMywOLbhwh8",
+      "name": "Short_20261229_0801_banknifty-breakout-retest-strate_PRO_3D_60s.mp4",
+      "size_mb": 12.49,
+      "modified": "2026-12-29T08:45:02.090Z"
+    }
+  ]
+}

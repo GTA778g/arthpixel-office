@@ -455,6 +455,12 @@
       .hide-sm { display: none; }
       .pill-btn { height: 32px; padding: 0 9px; font-size: 11px; }
       .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+    }
+    @media (max-width: 460px) {
+      .brand-text { display: none; }
+      .hud-top { justify-content: space-between; }
+    }
+    @media (max-width: 900px) {
 
       .stats-bar { justify-content: flex-start; padding: 6px 10px; gap: 7px; }
       .stat-chip { font-size: 10.5px; padding: 4px 9px; }
@@ -1013,7 +1019,10 @@
         if (agentId && agentId !== "none") {
           if (id === agentId) {
             el.classList.add(mode);
-            if (text) document.getElementById(`bubble-${id}`).textContent = text;
+            if (text) {
+              const shortBubble = text.length > 92 ? text.slice(0, 90).replace(/\s+\S*$/, "") + "…" : text;
+              document.getElementById(`bubble-${id}`).textContent = shortBubble;
+            }
           } else {
             el.classList.add("dimmed");
           }
@@ -1295,7 +1304,8 @@
             const top = channelStats.top_recent_video;
             const latest = (channelStats.recent_videos || [])[0];
             const recentLikes = (channelStats.recent_videos || []).reduce((a, v) => a + (v.likes || 0), 0);
-            const latestNote = latest ? ` Latest video "${latest.title.slice(0, 42)}" par ${latest.views || 0} views aur ${latest.likes || 0} likes hain.` : "";
+            const cleanLatestTitle = latest ? latest.title.replace(/\s*#shorts\b/ig, "").trim() : "";
+            const latestNote = latest ? ` Latest video "${cleanLatestTitle}" par ${latest.views || 0} views aur ${latest.likes || 0} likes hain.` : "";
             const topNote = top ? ` Top recent video: ${top.views || 0} views (${top.likes || 0} likes).` : "";
             const ans = `Boss, ${channelStats.title} par abhi ${channelStats.subscribers} subscribers, ${channelStats.total_views.toLocaleString("en-IN")} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain! Recent ${Math.min(8, (channelStats.recent_videos || []).length)} videos par total ${recentLikes} likes hain.${latestNote}${topNote}${runsNote}`;
             await agentSpeakTurn("maya", ans, lastRuns[0]?.html_url || "");

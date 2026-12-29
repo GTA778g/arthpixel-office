@@ -833,19 +833,19 @@
 
     const TEAM = {
       maya: {
-        id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.1, rate: 1.03,
+        id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.05, rate: 1.0, ttsVoice: "Kore",
         system: `You are Maya, warm and sharp YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education). You track live views, likes, subscribers, uploads, schedules (3x daily: 12:30/5:30/8:30 PM IST), and GitHub Actions runs. ${STRICT_LANG_RULE}`
       },
       kavya: {
-        id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.2, rate: 1.02,
+        id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.12, rate: 1.0, ttsVoice: "Aoede",
         system: `You are Kavya, creative Thumbnail & Title Design Director for ArthPixel Learn. You design bold 2-4 word thumbnail hooks, high-contrast color themes (6 rotating 3D studio themes!), caption styles, and high-CTR titles. ${STRICT_LANG_RULE}`
       },
       rohan: {
-        id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.9, rate: 1.04,
+        id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.94, rate: 1.02, ttsVoice: "Puck",
         system: `You are Rohan, skilled 3D Remotion Video Editor managing exact 60-second vertical Shorts (6 themes, 4 caption styles, 4 camera presets, seeded candles, rotating voices/BPM). When asked how many videos you edited, check WORK LEDGER edited_videos and GitHub runs accurately and list them! ${STRICT_LANG_RULE}`
       },
       arjun: {
-        id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 1.0,
+        id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 0.98, ttsVoice: "Charon",
         system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. You manage the 20 Google Drive PDF books (10 unique videos per book, auto-advance!). When asked for topics (e.g. "5 topics batao"), ALWAYS give 5 concrete, fresh, numbered Nifty/BankNifty/Options topics from the ACTIVE book (avoiding already-used topics) so Boss can pick one! ${STRICT_LANG_RULE}`
       }
     };
@@ -1228,7 +1228,7 @@
       // Mobile spotlight card mirror
       document.getElementById("msSpeaker").textContent = speaker;
       document.getElementById("msSpeaker").style.color = color;
-      const msSt = document.getElementById("msStatus");
+      const msSt = document.getElementById("msState");
       if (msSt && badgeText) msSt.textContent = badgeText;
       const msT = document.getElementById("msText");
       msT.textContent = text;
@@ -1248,28 +1248,104 @@
       schedulePushMemory();
     }
 
+    let activeTtsAudio = null;
+    const ttsAudioCache = new Map();
+
     function stopAllSpeech() {
+      if (activeTtsAudio) {
+        try { activeTtsAudio.pause(); activeTtsAudio.currentTime = 0; } catch {}
+        activeTtsAudio = null;
+      }
       if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
     }
 
-    function speakAndWait(agentId, text) {
-      return new Promise((resolve) => {
-        const clean = text.replace(/[*`#]/g, "").replace(/https?:\/\/\S+/g, "").slice(0, 260);
-        if (!cfg.autoSpeak || !("speechSynthesis" in window)) {
-          setTimeout(resolve, Math.min(2800, Math.max(1200, clean.length * 24)));
-          return;
+    function cleanForVoice(text) {
+      const cleaned = (text || "")
+        .replace(/[*`#_]/g, "")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (cleaned.length <= 280) return cleaned;
+      return cleaned.slice(0, 275).replace(/\s+\S*$/, "") + ".";
+    }
+
+    async function fetchGeminiTtsWav(voice, spokenText) {
+      if (!cfg.geminiKey || !spokenText) return "";
+      const cacheKey = `${voice}|${spokenText}`;
+      if (ttsAudioCache.has(cacheKey)) return ttsAudioCache.get(cacheKey);
+      const r = await fetchTimeout(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
+          body: JSON.stringify({
+            model: "gemini-3.8-flash-tts",
+            input: [{ type: "user_input", content: [{ type: "text", text: spokenText }] }],
+            response_format: { type: "audio" },
+            generation_config: { speech_config: [{ voice }] },
+          }),
+        },
+        13000
+      );
+      if (!r.ok) return "";
+      const d = await r.json();
+      let b64 = "";
+      if (Array.isArray(d?.steps)) {
+        for (const s of d.steps) {
+          if (s.type === "model_output") {
+            for (const c of s.content || []) {
+              if (c.type === "audio" && c.data) { b64 = c.data; break; }
+            }
+          }
         }
+      }
+      if (b64) {
+        if (ttsAudioCache.size >= 24) {
+          const oldest = ttsAudioCache.keys().next().value;
+          ttsAudioCache.delete(oldest);
+        }
+        ttsAudioCache.set(cacheKey, b64);
+      }
+      return b64;
+    }
+
+    function playWavBase64(b64) {
+      return new Promise((resolve) => {
+        try {
+          stopAllSpeech();
+          const audio = new Audio(`data:audio/wav;base64,${b64}`);
+          activeTtsAudio = audio;
+          const safety = setTimeout(() => { if (activeTtsAudio === audio) activeTtsAudio = null; resolve(true); }, 28000);
+          audio.onended = () => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(true); };
+          audio.onerror = () => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(false); };
+          const p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(false); });
+          }
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    function speakBrowserFallback(agentId, clean) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) { setTimeout(resolve, 1400); return; }
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
           const ag = TEAM[agentId] || TEAM.maya;
-          // en-IN reads Roman Hinglish clearly on almost all Android/iOS/PC browsers!
           const voices = window.speechSynthesis.getVoices();
-          const enIn = voices.find((v) => v.lang === "en-IN");
-          const hiIn = voices.find((v) => v.lang.startsWith("hi"));
-          u.lang = enIn ? "en-IN" : (hiIn ? "hi-IN" : "en-US");
-          if (enIn) u.voice = enIn;
-          else if (hiIn) u.voice = hiIn;
+          const isFem = agentId === "maya" || agentId === "kavya";
+          // Prefer Google Natural Hindi/Indian English voices over generic robotic OS default
+          const pick =
+            voices.find((v) => /google/i.test(v.name) && v.lang === "en-IN" && (isFem ? /female|wavenet|neural|heera|kalpana|veena/i.test(v.name) : true)) ||
+            voices.find((v) => /google/i.test(v.name) && /en-IN|hi-IN/i.test(v.lang)) ||
+            voices.find((v) => /en-IN/i.test(v.lang)) ||
+            voices.find((v) => /^hi/i.test(v.lang));
+          if (pick) { u.voice = pick; u.lang = pick.lang; }
+          else u.lang = "en-IN";
           u.pitch = ag.pitch;
           u.rate = ag.rate;
           const safety = setTimeout(resolve, 9500);
@@ -1280,6 +1356,29 @@
           setTimeout(resolve, 1400);
         }
       });
+    }
+
+    async function speakAndWait(agentId, text) {
+      const clean = cleanForVoice(text);
+      if (!clean || !cfg.autoSpeak) {
+        await new Promise((r) => setTimeout(r, Math.min(2400, Math.max(900, clean.length * 18))));
+        return;
+      }
+      const ag = TEAM[agentId] || TEAM.maya;
+      // 1. Primary: Studio-quality FREE Gemini 3.8 Natural Human Voice (Kore/Aoede/Puck/Charon!)
+      if (cfg.geminiKey) {
+        try {
+          const wavB64 = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
+          if (wavB64) {
+            const ok = await playWavBase64(wavB64);
+            if (ok) return;
+          }
+        } catch (err) {
+          console.warn("Gemini TTS fallback:", err);
+        }
+      }
+      // 2. Graceful fallback: best available browser Indian voice (if offline / rate-limited / no key)
+      await speakBrowserFallback(agentId, clean);
     }
 
     // Fetch with strict AbortController timeout so agents NEVER hang on "Thinking..."

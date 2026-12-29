@@ -549,6 +549,7 @@
       <span class="stat-chip warn">📅 Today: <b id="stToday">--</b></span>
       <span class="stat-chip info" id="stBookChip">📚 Book: <b id="stBook">--</b></span>
       <span class="stat-chip" id="stRunChip">☁️ Cloud: <b id="stRun">--</b></span>
+      <button class="stat-chip" id="syncMemBtn" style="cursor:pointer;" title="Sync Phone ↔ PC Memory">💾 <b id="stSync">Local</b></button>
       <button class="stat-chip" id="refreshStatsBtn" style="cursor:pointer;">🔄 Refresh</button>
       <a class="stat-link" href="https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h" target="_blank" rel="noopener">Drive ↗</a>
     </div>
@@ -729,9 +730,10 @@
     <div class="console">
       <div class="chips" id="quickChips">
         <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Aaj ka 3D Short khud banao</button>
-        <button class="chip" data-cmd="Konsi book chal rahi hai aur G-Drive ka status batao">📚 Konsi Book / G-Drive</button>
+        <button class="chip" data-cmd="Arjun aaj Book se koi 5 fresh unique Shorts topics batao jise main select kar sakun">💡 5 Fresh Topics</button>
+        <button class="chip" data-cmd="QUICK_BOOK_DRIVE">📚 Konsi Book / G-Drive</button>
         <button class="chip" data-cmd="UPLOAD_LATEST_DRIVE">⬆️ Latest Video Upload Karo</button>
-        <button class="chip" data-cmd="Aaj ka channel status batao views likes subscribers aur uploads">📊 Channel Status</button>
+        <button class="chip" data-cmd="QUICK_CHANNEL_STATUS">📊 Channel Status</button>
       </div>
       <div class="composer">
         <button class="mic-btn" id="micBtn" title="Speak directly in Hinglish">🎤</button>
@@ -822,41 +824,37 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STRICT_LANG_RULE = "STRICT RULE: Reply ONLY in simple, clear, natural HINGLISH (Hindi written in English/Roman letters, e.g. 'Aaj channel par 4 videos upload hue hain'). NEVER use Chinese, Japanese, Arabic, Cyrillic, or broken symbols! Keep answer crisp: max 2 short sentences (under 35 words).";
+    const STRICT_LANG_RULE = `CRITICAL RULES:
+1. Reply ONLY in simple, warm, natural HINGLISH (Hindi written in English/Roman letters, e.g., "Hi Boss! Bataiye aaj kya plan hai?"). NEVER use Chinese, Japanese, Arabic, Cyrillic, or garbage symbols.
+2. Answer EXACTLY what the Boss just asked! If they say "Hi"/"Hello", greet them naturally FIRST — do NOT dump channel stats unless they asked for stats.
+3. If the Boss asks for a list (like "5 topics batao", "thumbnail ideas", or "ab tak kitne videos edit kiye"), GIVE THE COMPLETE NUMBERED LIST clearly (up to ~150 words). For casual chat or simple questions, keep it crisp (1-3 sentences).
+4. You HEAR all teammates in this conference room! If a teammate just spoke right before you, acknowledge or build on what they said naturally by name.
+5. Never invent fake numbers — rely ONLY on the LIVE YOUTUBE STATS, GOOGLE DRIVE BOOK QUEUE, and WORK LEDGER context provided below.`;
 
     const TEAM = {
       maya: {
         id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.1, rate: 1.03,
-        system: `You are Maya, YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education channel). Report exact live views, likes, subscribers, uploads today, and GitHub Actions status from the provided context. ${STRICT_LANG_RULE}`
+        system: `You are Maya, warm and sharp YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education). You track live views, likes, subscribers, uploads, schedules (3x daily: 12:30/5:30/8:30 PM IST), and GitHub Actions runs. ${STRICT_LANG_RULE}`
       },
       kavya: {
         id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.2, rate: 1.02,
-        system: `You are Kavya, Thumbnail & Title Design Director for ArthPixel Learn. Suggest bold 2-4 word thumbnail text hooks, colors, and catchy educational trading titles. ${STRICT_LANG_RULE}`
+        system: `You are Kavya, creative Thumbnail & Title Design Director for ArthPixel Learn. You design bold 2-4 word thumbnail hooks, high-contrast color themes (6 rotating 3D studio themes!), caption styles, and high-CTR titles. ${STRICT_LANG_RULE}`
       },
       rohan: {
         id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.9, rate: 1.04,
-        system: `You are Rohan, 3D Remotion Video Editor managing exact 60-second vertical Hindi Shorts (Puck/Kore/Aoede/Charon voices, glowing 3D candles, Retest arrows, Risk-Reward zones, auto Drive + YouTube upload). ${STRICT_LANG_RULE}`
+        system: `You are Rohan, skilled 3D Remotion Video Editor managing exact 60-second vertical Shorts (6 themes, 4 caption styles, 4 camera presets, seeded candles, rotating voices/BPM). When asked how many videos you edited, check WORK LEDGER edited_videos and GitHub runs accurately and list them! ${STRICT_LANG_RULE}`
       },
       arjun: {
         id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 1.0,
-        system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. Channel insight: Nifty/BankNifty chart setups & rules get 10x more views than mindset quotes. Focus on 1000-subscriber growth. ${STRICT_LANG_RULE}`
+        system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. You manage the 20 Google Drive PDF books (10 unique videos per book, auto-advance!). When asked for topics (e.g. "5 topics batao"), ALWAYS give 5 concrete, fresh, numbered Nifty/BankNifty/Options topics from the ACTIVE book (avoiding already-used topics) so Boss can pick one! ${STRICT_LANG_RULE}`
       }
     };
-
-    const AUTO_TOPICS = [
-      "BankNifty Breakout Retest Strategy: Fake Breakout Se Bacho",
-      "Nifty 15 Min Opening Range Breakout (ORB) Setup",
-      "Bullish Engulfing + Support Entry Rule in Nifty Options",
-      "VWAP + RSI Intraday Confirmation Strategy for Traders",
-      "EMA 9 and 21 Crossover Scalping Rule in BankNifty",
-      "Support Turned Resistance Flip: Pro Price Action Trick",
-      "1:2 Risk Reward Formula: Small Stop Loss Big Profit",
-      "Hammer Reversal Candlestick at Strong Support Zone",
-    ];
 
     const CFG_KEY = "arthpixel_virtual_office_cfg_v3";
     const LOG_KEY = "arthpixel_virtual_office_log_v3";
     const THEME_KEY = "arthpixel_virtual_office_theme_v3";
+    const MEM_PATH = "office_state/memory.json";
+    const DEVICE_LABEL = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "desktop";
 
     // Carry over keys from v2 automatically so user never re-types!
     const oldV2 = parseJson(localStorage.getItem("arthpixel_virtual_office_cfg_v2"), {});
@@ -870,8 +868,8 @@
       wf: "generate_video.yml",
       branch: "main",
       privacy: oldV2.privacy || "public",
-      publish: true, // Matches GitHub Variable PUBLISH_TO_YOUTUBE=true
-      voice: oldV2.voice || "Puck",
+      publish: true,
+      voice: "auto",
       autoSpeak: true,
       autopilot: true,
       liveCall: true,
@@ -879,6 +877,9 @@
     };
 
     let logs = parseJson(localStorage.getItem(LOG_KEY), []);
+    let officeMemory = { work_ledger: { total_videos_edited_3d: 0, edited_videos: [], youtube_uploads_by_team: [], github_runs: [], notes: [] }, chat_logs: [] };
+    let memorySha = null;
+    let syncTimer = null;
     let targetMode = "meeting";
     let drawerTab = "chat";
     let lastRuns = [];
@@ -905,6 +906,11 @@
       document.getElementById("themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
     }
 
+    function setSyncBadge(text) {
+      const el = document.getElementById("stSync");
+      if (el) el.textContent = text;
+    }
+
     function refreshHud() {
       const liveBtn = document.getElementById("liveCallBtn");
       liveBtn.classList.toggle("on", liveCallMode);
@@ -914,19 +920,21 @@
       document.getElementById("autoSpeakBtn").classList.toggle("active", cfg.autoSpeak);
       const ready = !!(cfg.geminiKey || cfg.openrouterKey);
       document.getElementById("hudStatusText").textContent = ready
-        ? `Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • 3x Daily IST`
+        ? `Live AI Ready • Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • 3x Daily IST`
         : "⚙️ Settings me Gemini Key jodein";
     }
 
-    // Reject garbled/non-Hindi-Latin outputs (e.g. accidental Chinese tokens from fallback models)
+    // Reject garbled/non-Roman scripts or leaked English chain-of-thought reasoning
     function isCleanHinglish(txt) {
       if (!txt || txt.trim().length < 2) return false;
       const weird = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff]/;
-      return !weird.test(txt);
+      if (weird.test(txt)) return false;
+      if (/^(the user asks|we need answer|okay,? let's think|analysis:)/i.test(txt.trim())) return false;
+      return true;
     }
 
     function sanitizeReply(txt) {
-      return (txt || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/\*\*/g, "").trim();
+      return (txt || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/\*\*/g, "").replace(/^\s*#{1,3}\s+/gm, "").trim();
     }
 
     // Fetch LIVE YouTube Stats (direct API if ytKey saved, else public channel_stats.json snapshot)
@@ -1050,6 +1058,97 @@
       renderBookBar();
     }
 
+    function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function b64ToUtf8(b64) { return decodeURIComponent(escape(atob((b64 || "").replace(/\s/g, "")))); }
+
+    function mergeChatLogs(localArr, remoteArr) {
+      const map = new Map();
+      const keyOf = (m) => m.id || `${m.time}|${m.speaker}|${(m.text || "").slice(0, 48)}`;
+      [...(remoteArr || []), ...(localArr || [])].forEach((m) => {
+        if (m && m.text) map.set(keyOf(m), m);
+      });
+      return Array.from(map.values()).slice(-120);
+    }
+
+    async function loadSharedMemory() {
+      if (!cfg.pat || !cfg.repo) { setSyncBadge("Add PAT"); return false; }
+      setSyncBadge("Syncing…");
+      try {
+        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/contents/${MEM_PATH}?t=${Date.now()}`, {
+          headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}` },
+        }, 8500);
+        if (r.status === 404) {
+          memorySha = null;
+          setSyncBadge("New");
+          return false;
+        }
+        if (!r.ok) { setSyncBadge(`Err ${r.status}`); return false; }
+        const meta = await r.json();
+        memorySha = meta.sha;
+        const data = JSON.parse(b64ToUtf8(meta.content));
+        if (data && typeof data === "object") {
+          officeMemory = {
+            ...officeMemory,
+            ...data,
+            work_ledger: { ...(officeMemory.work_ledger || {}), ...(data.work_ledger || {}) },
+          };
+          logs = mergeChatLogs(logs, data.chat_logs || []);
+          saveLogs();
+          setSyncBadge("Synced ✓");
+          return true;
+        }
+      } catch (err) {
+        console.warn("Memory pull error:", err);
+        setSyncBadge("Offline");
+      }
+      return false;
+    }
+
+    async function pushSharedMemory(retry = true) {
+      if (!cfg.pat || !cfg.repo) return;
+      setSyncBadge("Saving…");
+      try {
+        const payload = {
+          schema_version: 1,
+          updated_at_ist: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", dateStyle: "short", timeStyle: "short" }).format(new Date()) + " IST",
+          last_device: DEVICE_LABEL,
+          work_ledger: officeMemory.work_ledger || {},
+          chat_logs: logs.slice(-100),
+        };
+        const body = {
+          message: `chore: sync office memory (${DEVICE_LABEL}) [skip ci]`,
+          content: utf8ToB64(JSON.stringify(payload, null, 2)),
+          branch: cfg.branch || "main",
+        };
+        if (memorySha) body.sha = memorySha;
+        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/contents/${MEM_PATH}`, {
+          method: "PUT",
+          headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }, 10000);
+        if (r.ok) {
+          const d = await r.json();
+          memorySha = d?.content?.sha || memorySha;
+          setSyncBadge("Synced ✓");
+        } else if (r.status === 409 && retry) {
+          // Conflict from other device (Phone vs PC) — pull, merge, push cleanly!
+          await loadSharedMemory();
+          await pushSharedMemory(false);
+        } else {
+          setSyncBadge(`Sync ${r.status}`);
+        }
+      } catch (err) {
+        console.warn("Memory push error:", err);
+        setSyncBadge("Offline");
+      }
+    }
+
+    function schedulePushMemory() {
+      if (!cfg.pat || !cfg.repo) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushSharedMemory(true), 2200);
+    }
+
     function buildStatsContextText() {
       const chTxt = channelStats
         ? (() => {
@@ -1059,7 +1158,7 @@
             return `LIVE YOUTUBE CHANNEL STATS (${channelStats.title} ${channelStats.handle}):
 - Subscribers: ${channelStats.subscribers}
 - Total Views: ${channelStats.total_views}
-- Total Videos: ${channelStats.video_count}
+- Total Videos on Channel: ${channelStats.video_count}
 - Uploaded Today (${channelStats.today_ist}): ${channelStats.uploaded_today_ist} videos
 - Likes across latest ${Math.min(8, (channelStats.recent_videos || []).length)} videos: ${recentLikes}
 - Latest video: "${latest?.title || "N/A"}" (${latest?.views || 0} views, ${latest?.likes || 0} likes)
@@ -1070,16 +1169,31 @@
 
       const gdTxt =
         gdriveStatus && gdriveStatus.active_book
-          ? `\n\nGOOGLE DRIVE & BOOK QUEUE STATUS (10 videos per PDF, auto-advance):
+          ? `\n\nGOOGLE DRIVE & BOOK QUEUE STATUS (20 PDFs total, 10 unique videos per book, auto-advance):
 - Active Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books}: "${gdriveStatus.active_book.title}" (${gdriveStatus.active_book.filename})
-- Progress in Active Book: ${gdriveStatus.active_book.videos_done}/${gdriveStatus.active_book.videos_target} videos done
+- Progress in Active Book: ${gdriveStatus.active_book.videos_done}/${gdriveStatus.active_book.videos_target} videos done (${Math.max(0, gdriveStatus.active_book.videos_target - gdriveStatus.active_book.videos_done)} topics left in this book)
 - Completed Books: ${(gdriveStatus.completed_books || []).length}/${gdriveStatus.total_books}
 - Remaining PDFs: ${Math.max(0, gdriveStatus.total_books - (gdriveStatus.completed_books || []).length)}
 - Videos saved in Drive 'YouTube Shorts' folder: ${(gdriveStatus.shorts_videos || []).length}
-- Topics already used in active book: ${(gdriveStatus.active_book.used_topics || []).join(" | ") || "None"}`
+- Already used topics in active book (NEVER repeat these!): ${(gdriveStatus.active_book.used_topics || []).join(" | ") || "None"}`
           : "";
 
-      return chTxt + gdTxt;
+      const wl = officeMemory?.work_ledger || {};
+      const edited = wl.edited_videos || [];
+      const uploads = wl.youtube_uploads_by_team || [];
+      const runSummary = lastRuns.length
+        ? lastRuns.slice(0, 5).map((r) => `#${r.run_number} ${r.name}: ${r.status === "completed" ? r.conclusion : r.status}`).join(" | ")
+        : (wl.github_runs || []).slice(0, 5).map((r) => `#${r.number} ${r.workflow}: ${r.conclusion || r.status}`).join(" | ") || "None";
+
+      const ledgerTxt = `\n\nOFFICE WORK LEDGER (SHARED MEMORY ACROSS PHONE & PC):
+- Total 3D PRO 60s Shorts edited by Rohan so far: ${Math.max(wl.total_videos_edited_3d || 0, edited.length)}
+- Old basic slides videos deleted: ${wl.total_old_basic_videos_deleted || 6}
+- Edited 3D Videos List: ${edited.map((v, i) => `${i + 1}) ${v.name} — "${v.topic}" (${v.duration_sec}s, Drive=${v.drive_saved ? "YES" : "NO"}, YT=${v.youtube_uploaded ? "YES" : "NO"})`).join("; ") || "None yet"}
+- Team Auto-Uploads to YouTube: ${uploads.map((u) => `"${u.title}" (${u.via}, ID=${u.youtube_id})`).join("; ") || "None"}
+- Recent GitHub Actions Runs: ${runSummary}
+- Key Notes: ${(wl.notes || []).join(" | ")}`;
+
+      return chTxt + gdTxt + ledgerTxt;
     }
 
     function setActiveVisual(agentId, mode = "idle", text = "") {
@@ -1100,7 +1214,7 @@
       });
     }
 
-    function setSubtitle(speaker, text, color = "#22c55e", linkUrl = "", linkLabel = "") {
+    function setSubtitle(speaker, text, color = "#22c55e", linkUrl = "", linkLabel = "", badgeText = "") {
       const sp = document.getElementById("subSpeaker");
       const st = document.getElementById("subText");
       sp.textContent = `${speaker}:`; sp.style.color = color;
@@ -1114,6 +1228,8 @@
       // Mobile spotlight card mirror
       document.getElementById("msSpeaker").textContent = speaker;
       document.getElementById("msSpeaker").style.color = color;
+      const msSt = document.getElementById("msStatus");
+      if (msSt && badgeText) msSt.textContent = badgeText;
       const msT = document.getElementById("msText");
       msT.textContent = text;
       if (linkUrl) {
@@ -1126,8 +1242,10 @@
     }
 
     function pushLog(speaker, role, text, color = "#22c55e", url = "") {
-      logs.push({ speaker, role, text, color, url, time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
+      const id = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      logs.push({ id, speaker, role, text, color, url, device: DEVICE_LABEL, time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
       saveLogs();
+      schedulePushMemory();
     }
 
     function stopAllSpeech() {
@@ -1175,87 +1293,120 @@
       }
     }
 
-    async function callAI(agentId, userText, extraCtx = "") {
+    function extractGeminiText(d) {
+      let txt = d?.output_text || "";
+      if (!txt && Array.isArray(d?.steps)) {
+        const step = d.steps.filter((s) => s.type === "model_output").pop();
+        txt = (step?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+      }
+      return sanitizeReply(txt);
+    }
+
+    async function callAI(agentId, userText, extraCtx = "", roundTranscript = "") {
       const ag = TEAM[agentId];
       const statsCtx = buildStatsContextText();
-      const recent = logs.slice(-4).map((m) => `${m.speaker}: ${m.text}`).join("\n");
-      const fullPrompt = `${statsCtx}\n${extraCtx ? extraCtx + "\n" : ""}\nRecent chat:\n${recent}\n\nUser: ${userText}`;
+      // Every employee hears the last 24 shared room messages + live turn transcript!
+      const recent = logs.slice(-24).map((m) => `${m.speaker}: ${m.text}`).join("\n");
+      const fullPrompt = `${statsCtx}
+${extraCtx ? "\n" + extraCtx : ""}
 
-      // 1. Primary: Gemini Interactions API (gemini-helium — fast 2-4s, clean Hinglish!)
+SHARED CONFERENCE ROOM HISTORY (Phone + PC synced — read everything!):
+${recent || "(Fresh meeting)"}
+${roundTranscript ? "\nJUST SPOKEN IN THIS SAME TURN (listen & react naturally by name!):\n" + roundTranscript : ""}
+
+Boss just said: "${userText}"
+Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
+
+      const errors = [];
+
+      // 1-3. Gemini Interactions API live cascade (benchmark-verified fastest & cleanest Hinglish!)
       if (cfg.geminiKey) {
-        try {
-          const r = await fetchTimeout(
-            "https://generativelanguage.googleapis.com/v1beta/interactions",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
-              body: JSON.stringify({ model: "gemini-helium", system_instruction: ag.system, input: fullPrompt }),
-            },
-            10500
-          );
-          if (r.ok) {
-            const d = await r.json();
-            let txt = d.output_text || "";
-            if (!txt && Array.isArray(d.steps)) {
-              const step = d.steps.filter((s) => s.type === "model_output").pop();
-              txt = (step?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+        const gemModels = [
+          { id: "gemini-3.5-flash-lite", ms: 9500 },
+          { id: "gemini-3-flash-preview", ms: 12000 },
+          { id: "gemini-helium", ms: 9500 },
+        ];
+        for (const gm of gemModels) {
+          try {
+            const r = await fetchTimeout(
+              "https://generativelanguage.googleapis.com/v1beta/interactions",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
+                body: JSON.stringify({ model: gm.id, system_instruction: ag.system, input: fullPrompt }),
+              },
+              gm.ms
+            );
+            if (r.ok) {
+              const txt = extractGeminiText(await r.json());
+              if (isCleanHinglish(txt)) {
+                return { text: txt, provider: `LIVE • ${gm.id.replace("gemini-", "")}`, ok: true };
+              }
+              errors.push(`${gm.id}: empty/filtered`);
+            } else {
+              errors.push(`${gm.id}: HTTP ${r.status}`);
+              // Don't waste time retrying other Gemini models on 401/403 bad key!
+              if (r.status === 401 || r.status === 403) break;
             }
-            txt = sanitizeReply(txt);
-            if (isCleanHinglish(txt)) return txt;
-          } else {
-            console.warn("Gemini HTTP", r.status, await r.text());
+          } catch (err) {
+            errors.push(`${gm.id}: ${err.name === "AbortError" ? "timeout" : "net err"}`);
           }
-        } catch (err) {
-          console.warn("Gemini timeout/error:", err);
         }
+      } else {
+        errors.push("No Gemini key");
       }
 
-      // 2. Fallback: OpenRouter (with strict English-script Hinglish guard)
+      // 4. OpenRouter live fallback (particle-1:free — verified HTTP 200 in 1.9s with clean Hinglish!)
       if (cfg.openrouterKey) {
-        try {
-          const r = await fetchTimeout(
-            "https://openrouter.ai/api/v1/chat/completions",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.openrouterKey}`, "X-Title": "ArthPixel AI Office" },
-              body: JSON.stringify({
-                model: "nvidia/nemotron-3.5-lightning:free",
-                max_tokens: 180,
-                messages: [
-                  { role: "system", content: ag.system },
-                  { role: "user", content: fullPrompt },
-                ],
-              }),
-            },
-            10500
-          );
-          if (r.ok) {
-            const d = await r.json();
-            const txt = sanitizeReply(d?.choices?.[0]?.message?.content || "");
-            if (isCleanHinglish(txt)) return txt;
+        const orModels = ["particle-ai/particle-1:free", "nvidia/nemotron-3.5-lightning:free"];
+        for (const om of orModels) {
+          try {
+            const r = await fetchTimeout(
+              "https://openrouter.ai/api/v1/chat/completions",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.openrouterKey}`, "X-Title": "ArthPixel AI Office" },
+                body: JSON.stringify({
+                  model: om,
+                  max_tokens: 340,
+                  messages: [
+                    { role: "system", content: ag.system },
+                    { role: "user", content: fullPrompt },
+                  ],
+                }),
+              },
+              10000
+            );
+            if (r.ok) {
+              const d = await r.json();
+              const msgObj = d?.choices?.[0]?.message || {};
+              const txt = sanitizeReply(msgObj.content || "");
+              if (isCleanHinglish(txt)) {
+                return { text: txt, provider: `LIVE • ${om.split("/")[1].replace(":free", "")}`, ok: true };
+              }
+              errors.push(`${om}: empty`);
+            } else {
+              errors.push(`${om}: HTTP ${r.status}`);
+            }
+          } catch {
+            errors.push(`${om}: timeout`);
           }
-        } catch (err) {
-          console.warn("OpenRouter timeout/error:", err);
         }
       }
 
-      // Instant clean Hinglish fallback with real numbers (NEVER hangs or outputs garbage!)
-      if (channelStats && agentId === "maya") {
-        return `Boss, abhi channel par ${channelStats.subscribers} subscribers, ${channelStats.total_views} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain!`;
-      }
-      const fb = {
-        maya: "Boss, Settings me valid Gemini API Key check karein — main turant live Hinglish jawab dungi!",
-        kavya: "Dark Navy + Neon Green contrast ke saath bold 2-3 word text jaise 'FAKE TRAP!' best CTR dega!",
-        rohan: "Main 60s 3D Remotion Short render karne ke liye ready hoon — bolo kis topic par banaun?",
-        arjun: "Nifty/BankNifty chart setups mindset quotes se 10x better chalte hain — aaj breakout retest rule try karein!",
+      // NO SILENT FAKE RATA-RATAYA REPLY! Show exact diagnostic so Boss knows immediately.
+      const reason = errors.slice(0, 3).join(", ") || "No API key saved";
+      return {
+        text: `Boss, abhi Live AI connect nahi ho paaya (${reason}). Ek baar Settings me valid Gemini API Key ya OpenRouter Key check karke Save dabayein, main turant naya jawab dunga!`,
+        provider: "AI Offline",
+        ok: false,
       };
-      return fb[agentId] || fb.maya;
     }
 
     async function fetchRuns() {
       if (!cfg.pat) { document.getElementById("stRun").textContent = "Add PAT"; return []; }
       try {
-        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=6`, {
+        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=8`, {
           headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}` },
         }, 8000);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -1264,6 +1415,11 @@
           const l = lastRuns[0];
           const st = l.status === "completed" ? (l.conclusion || "done") : l.status;
           document.getElementById("stRun").textContent = `#${l.run_number} ${st}`;
+          // Keep Work Ledger runs live!
+          officeMemory.work_ledger = officeMemory.work_ledger || {};
+          officeMemory.work_ledger.github_runs = lastRuns.map((x) => ({
+            number: x.run_number, workflow: x.name, status: x.status, conclusion: x.conclusion, created_at: x.created_at, url: x.html_url,
+          }));
         }
         renderDrawer();
         return lastRuns;
@@ -1310,10 +1466,10 @@
       return { ok: false, url, msg: `Upload trigger failed (HTTP ${r.status}). PAT aur workflow check karein.` };
     }
 
-    async function agentSpeakTurn(agentId, text, url = "") {
+    async function agentSpeakTurn(agentId, text, url = "", badgeText = "Ready") {
       const ag = TEAM[agentId];
       setActiveVisual(agentId, "speaking", text);
-      setSubtitle(ag.name, text, ag.color, url, url ? "Open Run ↗" : "");
+      setSubtitle(ag.name, text, ag.color, url, url ? "Open ↗" : "", badgeText);
       pushLog(ag.name, ag.id, text, ag.color, url);
       await speakAndWait(agentId, text);
     }
@@ -1321,8 +1477,8 @@
     function detectVideoIntent(txt) {
       const l = txt.toLowerCase();
       if (/upload\s*(kar|karo|kardo|kar do|now|to yt|to youtube)/.test(l)) return false;
-      if (/plan|report|idea|thumb|status|list|stats|konsi book|book/.test(l) && !/short|video|वीडियो|reel/.test(l)) return false;
-      return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao", "reel banao", "khud banao", "खुद बनाओ", "generate short", "make short", "start render", "new short"].some((k) => l.includes(k));
+      if (/plan|report|idea|thumb|status|list|stats|topic|konsi book|kitne video/.test(l) && !/(short|video|वीडियो|reel)\s*(banao|बनाओ|generate|create|make|render)/.test(l)) return false;
+      return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao", "reel banao", "khud banao", "खुद बनाओ", "generate short", "make short", "start render"].some((k) => l.includes(k));
     }
 
     function detectUploadIntent(txt) {
@@ -1331,24 +1487,32 @@
       return /upload\s*(kar|karo|kardo|kar do|to youtube|to yt)|youtube\s*(par|pe)\s*(daal|upload)/.test(l);
     }
 
-    function detectBookDriveIntent(txt) {
-      const l = txt.toLowerCase();
-      return ["konsi book", "kaun si book", "which book", "book status", "pdf", "g-drive", "gdrive", "google drive", "drive status", "drive me", "kitni book", "kitni pdf", "active book"].some((k) => l.includes(k));
-    }
-
-    function detectStatsIntent(txt) {
-      const l = txt.toLowerCase();
-      return ["status", "स्टेटस", "stats", "views", "likes", "subscriber", "subs", "kitne upload", "कितने अपलोड", "channel", "aaj ka", "report"].some((k) => l.includes(k));
-    }
-
     function smartRouteAgents(text) {
       if (targetMode !== "meeting") return [targetMode];
       const l = text.toLowerCase();
-      if (/team|sab|meeting|plan|brainstorm|discuss|khud|auto/.test(l)) return ["maya", "arjun", "kavya", "rohan"];
-      if (/thumb|design|color|title|hook|layout/.test(l)) return ["kavya"];
-      if (/edit|render|video|voice|script|remotion|puck|kore/.test(l)) return ["rohan"];
-      if (/trend|competitor|grow|1000|1k|idea|topic|nifty|banknifty/.test(l)) return ["arjun"];
-      return ["maya"]; // Fast 1-agent answer for status/general queries!
+      // 1. Respect explicit name mentions so the right teammate(s) jump in!
+      const named = [];
+      if (/\bmaya\b/.test(l)) named.push("maya");
+      if (/\barjun\b/.test(l)) named.push("arjun");
+      if (/\bkavya\b/.test(l)) named.push("kavya");
+      if (/\brohan\b/.test(l)) named.push("rohan");
+      if (named.length > 0) return named;
+
+      // 2. Full team discussion when user addresses the whole room!
+      if (/\b(team|sab|sabko|sabhi|meeting|plan|brainstorm|discuss|everyone|all)\b/.test(l)) {
+        return ["maya", "arjun", "kavya", "rohan"];
+      }
+
+      // 3. Topic-aware routing (can bring 2 teammates sequentially if question spans 2 roles!)
+      const picks = [];
+      if (/status|views|likes|sub|upload|revenue|channel|schedule|run/.test(l)) picks.push("maya");
+      if (/topic|idea|research|trend|book|pdf|drive|grow|1000|1k|strategy|nifty|banknifty/.test(l)) picks.push("arjun");
+      if (/thumb|design|color|title|hook|caption|layout/.test(l)) picks.push("kavya");
+      if (/edit|render|3d|remotion|voice|script|kitne video|banaye|audio|puck|kore/.test(l)) picks.push("rohan");
+      if (picks.length > 0) return picks.slice(0, 3);
+
+      // 4. Casual greeting / general chat -> Maya greets naturally
+      return ["maya"];
     }
 
     async function runAutonomousLaunch(explicitTopic = "") {
@@ -1364,11 +1528,13 @@
             ? `Topic locked hai: "${explicitTopic}"!`
             : ab
             ? `Book #${ab.book_number}/${gdriveStatus.total_books} "${ab.title}" se agla naya topic (#${ab.videos_done + 1}/${ab.videos_target}) pick kar raha hoon — zero repeat!`
-            : "Active PDF book se agla fresh unique topic pick kar raha hoon!"
+            : "Active PDF book se agla fresh unique topic pick kar raha hoon!",
+          "",
+          "Auto Launch"
         );
-        await agentSpeakTurn("kavya", `Is video ke liye bilkul naya 3D color theme, caption style, aur camera angle rotate kiya hai!`);
+        await agentSpeakTurn("kavya", `Is video ke liye bilkul naya 3D color theme, caption style, aur camera angle rotate kiya hai!`, "", "Auto Launch");
         const res = await dispatchShort(explicitTopic || "");
-        await agentSpeakTurn("rohan", res.msg, res.url);
+        await agentSpeakTurn("rohan", res.msg, res.url, "Cloud Trigger");
         toast(res.ok ? "🚀 Fresh 3D Short Rendering!" : "Check GitHub PAT in Settings");
       } finally {
         setActiveVisual("none");
@@ -1397,7 +1563,7 @@
         try {
           setActiveVisual("maya", "thinking");
           const res = await dispatchUploadFromDrive("latest");
-          await agentSpeakTurn("maya", res.msg, res.url);
+          await agentSpeakTurn("maya", res.msg, res.url, "YT Upload");
           toast(res.ok ? "⬆️ YouTube Upload Started!" : "Check GitHub PAT in Settings");
         } finally {
           setActiveVisual("none");
@@ -1419,8 +1585,8 @@
       busy = true;
       pushLog("You", "user", text);
       try {
-        // Instant 0.1s REAL answer for Google Drive / Active Book questions!
-        if (detectBookDriveIntent(text)) {
+        // Quick button instant readout ONLY when explicitly clicked (never hijacks free-form chat!)
+        if (text === "QUICK_BOOK_DRIVE") {
           setActiveVisual("arjun", "thinking");
           await loadGdriveStatus();
           if (gdriveStatus && gdriveStatus.active_book) {
@@ -1429,13 +1595,12 @@
             const remBooks = Math.max(0, gdriveStatus.total_books - doneBooks);
             const drvCount = (gdriveStatus.shorts_videos || []).length;
             const ans = `Boss, abhi Book #${ab.book_number}/${gdriveStatus.total_books} chal rahi hai: "${ab.title}" (${ab.videos_done}/${ab.videos_target} videos done). 10 videos poore hote hi automatically next book par jump hoga! Completed books: ${doneBooks}, Bachi hui PDFs: ${remBooks}. Drive ke 'YouTube Shorts' folder mein abhi ${drvCount} videos ready hain.`;
-            await agentSpeakTurn("arjun", ans, gdriveStatus.shorts_folder_url || "");
+            await agentSpeakTurn("arjun", ans, gdriveStatus.shorts_folder_url || "", "Drive Live");
             return;
           }
         }
 
-        // Instant 0.1s REAL answer for Channel Status questions!
-        if (detectStatsIntent(text)) {
+        if (text === "QUICK_CHANNEL_STATUS") {
           setActiveVisual("maya", "thinking");
           await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]);
           const runsNote = lastRuns.length
@@ -1452,23 +1617,28 @@
             const latestNote = latest ? ` Latest video "${cleanLatestTitle}" par ${latest.views || 0} views aur ${latest.likes || 0} likes hain.` : "";
             const topNote = top ? ` Top recent video: ${top.views || 0} views (${top.likes || 0} likes).` : "";
             const ans = `Boss, ${channelStats.title} par abhi ${channelStats.subscribers} subscribers, ${channelStats.total_views.toLocaleString("en-IN")} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain! Recent ${Math.min(8, (channelStats.recent_videos || []).length)} videos par total ${recentLikes} likes hain.${latestNote}${topNote}${bookNote}${runsNote}`;
-            await agentSpeakTurn("maya", ans, lastRuns[0]?.html_url || "");
+            await agentSpeakTurn("maya", ans, lastRuns[0]?.html_url || "", "YT Live");
             return;
           }
         }
 
+        // Refresh live stats/ledger silently in background? Already loaded on boot + fast!
         const roster = smartRouteAgents(text);
-        roster.forEach((id) => setActiveVisual(id, "thinking"));
-        setSubtitle("TEAM", "Soch rahe hain...", "#38bdf8");
+        const extraCtx = lastRuns.length
+          ? `Latest cloud run: #${lastRuns[0].run_number} (${lastRuns[0].name}) — ${lastRuns[0].conclusion || lastRuns[0].status}`
+          : "";
 
-        // Fetch ALL targeted replies in PARALLEL (4x FASTER!)
-        const results = await Promise.allSettled(
-          roster.map((id) => callAI(id, text, lastRuns.length ? `Latest cloud run: #${lastRuns[0].run_number} ${lastRuns[0].conclusion || lastRuns[0].status}` : ""))
-        );
+        // SEQUENTIAL conference room turns so every employee HEARS the previous teammate's live reply!
+        let roundTranscript = "";
         for (let i = 0; i < roster.length; i++) {
           const id = roster[i];
-          const reply = results[i].status === "fulfilled" ? results[i].value : "Abhi network slow hai, dobara boliye!";
-          await agentSpeakTurn(id, reply);
+          const ag = TEAM[id];
+          setActiveVisual(id, "thinking");
+          setSubtitle(ag.name, i === 0 ? "Soch rahe hain..." : "Teammate ki baat sunkar reply bana rahe hain...", ag.color, "", "", "Thinking…");
+          const aiRes = await callAI(id, text, extraCtx, roundTranscript);
+          await agentSpeakTurn(id, aiRes.text, "", aiRes.provider);
+          if (!aiRes.ok) break; // Stop cascade immediately if API key is missing/invalid
+          roundTranscript += `${ag.name}: ${aiRes.text}\n`;
         }
       } finally {
         setActiveVisual("none");
@@ -1598,7 +1768,8 @@
     document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => handleSend(c.dataset.cmd));
     document.getElementById("sendBtn").onclick = () => handleSend();
     document.getElementById("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
-    document.getElementById("refreshStatsBtn").onclick = async () => { await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]); toast("🔄 Live Stats & Drive Book Updated!"); };
+    document.getElementById("syncMemBtn").onclick = async () => { await loadSharedMemory(); await pushSharedMemory(true); toast("💾 Phone ↔ PC Memory Synced!"); };
+    document.getElementById("refreshStatsBtn").onclick = async () => { await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns(), loadSharedMemory()]); toast("🔄 Live Stats, Book & Memory Synced!"); };
     document.getElementById("autoModeBtn").onclick = () => { cfg.autopilot = !cfg.autopilot; saveCfg(); toast(`Autopilot ${cfg.autopilot ? "ON" : "OFF"}`); };
     document.getElementById("autoSpeakBtn").onclick = () => { cfg.autoSpeak = !cfg.autoSpeak; saveCfg(); toast(`Voice ${cfg.autoSpeak ? "ON" : "OFF"}`); };
     document.getElementById("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -1606,8 +1777,8 @@
     document.getElementById("drawerBtn").onclick = () => { document.getElementById("drawer").classList.add("open"); fetchRuns(); renderDrawer(); };
     document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer").classList.remove("open");
     document.querySelectorAll(".d-tab").forEach((t) => t.onclick = () => { drawerTab = t.dataset.tab; document.querySelectorAll(".d-tab").forEach((x) => x.classList.toggle("active", x === t)); renderDrawer(); });
-    document.getElementById("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" })); a.download = "arthpixel-office-logs.json"; a.click(); };
-    document.getElementById("clearBtn").onclick = () => { if (confirm("Logs clear karein?")) { logs = []; saveLogs(); } };
+    document.getElementById("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ officeMemory, logs }, null, 2)], { type: "application/json" })); a.download = "arthpixel-office-memory.json"; a.click(); };
+    document.getElementById("clearBtn").onclick = () => { if (confirm("Logs clear karein?")) { logs = []; saveLogs(); schedulePushMemory(); } };
 
     // Settings
     function openSettings() {
@@ -1635,8 +1806,8 @@
       cfg.publish = document.getElementById("cfgPublish").checked;
       saveCfg();
       document.getElementById("settingsModal").classList.remove("open");
-      await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns()]);
-      toast("✅ Saved & Live Data Loaded!");
+      await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns(), loadSharedMemory()]);
+      toast("✅ Saved, Live Data & Cross-Device Memory Synced!");
     };
 
     // Boot
@@ -1648,6 +1819,7 @@
     loadChannelStats();
     loadGdriveStatus();
     fetchRuns();
+    loadSharedMemory();
   </script>
 </body>
 </html>

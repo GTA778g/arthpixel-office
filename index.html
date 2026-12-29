@@ -2,12 +2,12 @@
 <html lang="hi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ArthPixel Virtual AI Office — Live Team Meeting Room</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2322c55e'/><text x='32' y='43' font-family='Arial' font-weight='900' font-size='28' text-anchor='middle' fill='%2305101e'>AP</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #050a14;
@@ -17,7 +17,7 @@
       --glass-border: rgba(148, 163, 184, 0.2);
       --desk-top: linear-gradient(180deg, #1d293f 0%, #0f172a 100%);
       --table-wood: linear-gradient(180deg, #2b1d17 0%, #17100c 100%);
-      --surface: rgba(13, 22, 41, 0.88);
+      --surface: rgba(13, 22, 41, 0.92);
       --surface-solid: #0f1a30;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -29,7 +29,6 @@
       --blue: #38bdf8;
       --purple: #a855f7;
       --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
-      --win-glow: rgba(56, 189, 248, 0.16);
       --city-bldg: #0b1930;
       --city-win: #fde047;
     }
@@ -42,14 +41,13 @@
       --glass-border: rgba(15, 23, 42, 0.14);
       --desk-top: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
       --table-wood: linear-gradient(180deg, #7c4d32 0%, #56321f 100%);
-      --surface: rgba(255, 255, 255, 0.92);
+      --surface: rgba(255, 255, 255, 0.95);
       --surface-solid: #ffffff;
       --text: #0f172a;
       --muted: #475569;
       --border: rgba(15, 23, 42, 0.12);
       --input-bg: #f1f5f9;
       --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
-      --win-glow: rgba(255, 255, 255, 0.45);
       --city-bldg: #b7cde4;
       --city-win: #ffffff;
     }
@@ -57,30 +55,28 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       overflow: hidden;
     }
 
-    /* Fullscreen Office Shell */
     .shell {
       display: flex;
       flex-direction: column;
       height: 100dvh;
       width: 100%;
-      position: relative;
       overflow: hidden;
     }
 
-    /* Top Executive HUD Bar */
+    /* TOP EXECUTIVE HUD */
     .hud-top {
-      height: 60px;
+      height: 58px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
+      padding: 0 16px;
       background: var(--surface);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
@@ -92,55 +88,76 @@
       width: 36px; height: 36px; border-radius: 11px;
       background: linear-gradient(135deg, #22c55e, #0ea5e9);
       display: grid; place-items: center;
-      font-family: 'Montserrat', sans-serif;
       font-weight: 900; font-size: 14px; color: #05101e;
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
       flex-shrink: 0;
     }
-    .brand-text h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
-    .brand-text p { font-size: 10.5px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; display: inline-block; animation: blinkLive 1.8s infinite; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text p { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; display: inline-block; animation: blinkLive 1.8s infinite; flex-shrink: 0; }
     @keyframes blinkLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .hud-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .pill-btn {
-      height: 34px; padding: 0 12px; border-radius: 999px;
+      height: 34px; padding: 0 11px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--text); font-size: 11.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
       white-space: nowrap; transition: all 0.16s ease;
     }
-    .pill-btn:hover { border-color: var(--green); transform: translateY(-1px); }
-    .pill-btn.active { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: var(--green); }
-    .pill-btn.live-call {
-      background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(249,115,22,0.18));
-      border-color: rgba(239,68,68,0.65);
-      color: #fca5a5;
-    }
+    .pill-btn:hover { border-color: var(--green); }
+    .pill-btn.active { background: rgba(34,197,94,0.16); border-color: var(--green); color: #4ade80; }
+    [data-theme="light"] .pill-btn.active { color: #15803d; }
+    .pill-btn.live-call { border-color: rgba(239,68,68,0.65); color: #fca5a5; background: rgba(239,68,68,0.14); }
     [data-theme="light"] .pill-btn.live-call { color: #b91c1c; }
     .pill-btn.live-call.on {
       background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #ffffff;
-      border-color: #f87171;
-      animation: liveCallPulse 1.3s infinite;
+      color: #fff; border-color: #f87171;
+      animation: livePulse 1.3s infinite;
     }
-    @keyframes liveCallPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-    }
-    .pill-btn.auto-on { background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(34,197,94,0.22)); border-color: #a855f7; color: #e9d5ff; }
+    @keyframes livePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); } 50% { box-shadow: 0 0 0 9px rgba(239,68,68,0); } }
+    .pill-btn.auto-on { background: rgba(168,85,247,0.18); border-color: #a855f7; color: #e9d5ff; }
     [data-theme="light"] .pill-btn.auto-on { color: #6b21a8; }
 
     .icon-btn {
       width: 34px; height: 34px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--text); font-size: 15px; cursor: pointer;
-      display: grid; place-items: center; transition: all 0.16s ease;
+      display: grid; place-items: center;
     }
     .icon-btn:hover { border-color: var(--green); }
-    .icon-btn.active { background: rgba(34, 197, 94, 0.18); border-color: var(--green); }
 
-    /* Main Virtual Office Conference Room */
+    /* LIVE CHANNEL STATS BAR (PC Wall Ticker / Mobile Card Strip) */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface-solid);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats-bar::-webkit-scrollbar { display: none; }
+    .stat-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--input-bg);
+      font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .stat-chip b { color: var(--green); font-weight: 800; }
+    .stat-chip.warn b { color: var(--amber); }
+    .stat-chip.info b { color: var(--blue); }
+    .stat-link {
+      font-size: 11px; font-weight: 800; color: var(--blue);
+      text-decoration: none; white-space: nowrap; padding: 5px 8px; flex-shrink: 0;
+    }
+
+    /* VIRTUAL OFFICE STAGE (DESKTOP DEFAULT) */
     .office-stage {
       flex: 1;
       position: relative;
@@ -148,24 +165,20 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      min-height: 0;
     }
 
-    /* Panoramic Glass Skyline Window Backdrop */
     .office-backdrop {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 52%, var(--wall) 52%, var(--bg) 100%);
-      pointer-events: none;
-      z-index: 0;
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 54%, var(--wall) 54%, var(--bg) 100%);
+      pointer-events: none; z-index: 0;
     }
     .office-window {
-      position: absolute;
-      top: 0; left: 4%; right: 4%; height: 50%;
+      position: absolute; top: 0; left: 3%; right: 3%; height: 52%;
       border-left: 3px solid var(--glass-border);
       border-right: 3px solid var(--glass-border);
-      border-bottom: 5px solid var(--glass-border);
+      border-bottom: 4px solid var(--glass-border);
       overflow: hidden;
-      background: radial-gradient(circle at 50% 90%, var(--win-glow), transparent 65%);
     }
     .window-mullions {
       position: absolute; inset: 0;
@@ -173,316 +186,169 @@
     }
     .skyline { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; }
 
-    /* Overhead Studio Pendant Lights */
-    .ceiling-lights {
-      position: absolute;
-      top: 0; left: 10%; right: 10%;
-      display: flex; justify-content: space-around;
-      z-index: 2; pointer-events: none;
-    }
-    .lamp {
-      width: 110px; height: 12px;
-      border-radius: 0 0 10px 10px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.92), rgba(255,255,255,0.2));
-      box-shadow: 0 12px 60px 16px rgba(56, 189, 248, 0.22);
-    }
-
-    /* Wall Big Command Screen (Live Pipeline Ticker) */
-    .wall-screen {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(700px, 90vw);
-      padding: 9px 18px;
-      border-radius: 14px;
-      background: rgba(6, 13, 27, 0.92);
-      border: 1.5px solid rgba(34, 197, 94, 0.45);
-      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 0 28px rgba(34, 197, 94, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 20;
-      color: #f8fafc;
-    }
-    .ws-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .ws-tag {
-      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(34, 197, 94, 0.2); color: #4ade80; flex-shrink: 0;
-    }
-    .ws-text { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ws-link {
-      font-size: 11px; font-weight: 800; color: #38bdf8;
-      text-decoration: none; white-space: nowrap; flex-shrink: 0;
-    }
+    /* Mobile Spotlight Bubble (shown prominently on phone instead of cramped card bubbles) */
+    .mobile-spotlight { display: none; }
 
     /* 4 Seated AI Employees Floor */
     .office-floor {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      max-width: 1420px;
-      margin: 0 auto;
-      padding: 66px 20px 0;
+      position: relative; z-index: 10;
+      width: 100%; max-width: 1440px; margin: 0 auto;
+      padding: 16px 20px 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
       align-items: end;
       flex: 1;
+      min-height: 0;
     }
 
-    /* Individual Employee Workstation */
     .workstation {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
-      padding-bottom: 6px;
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+      padding-bottom: 4px;
     }
-    .workstation:hover { transform: translateY(-6px); }
+    .workstation:hover { transform: translateY(-5px); }
     .workstation.selected .desk-plate {
       border-color: var(--accent);
-      box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
     }
-    .workstation.dimmed { filter: brightness(0.68) saturate(0.8); }
-    .workstation.speaking {
-      transform: translateY(-10px) scale(1.03);
-      z-index: 25;
-      filter: none;
-    }
+    .workstation.dimmed { filter: brightness(0.72) saturate(0.82); }
+    .workstation.speaking { transform: translateY(-8px) scale(1.03); z-index: 25; filter: none; }
     .workstation.thinking .think-badge { opacity: 1; transform: translateY(0); }
 
-    /* Speech Bubble floating directly over active employee */
     .speech-bubble {
       position: relative;
-      min-height: 44px;
-      max-width: 290px;
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 10px 13px;
-      border-radius: 16px;
+      min-height: 40px; max-width: 280px; width: 100%;
+      margin-bottom: 8px; padding: 9px 12px;
+      border-radius: 15px;
       background: var(--surface-solid);
       border: 1.5px solid var(--accent);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--accent) 28%, transparent);
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text);
-      opacity: 0;
-      transform: translateY(12px) scale(0.95);
-      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      text-align: center;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.42);
+      font-size: 12px; line-height: 1.42; color: var(--text);
+      opacity: 0; transform: translateY(10px) scale(0.96);
+      transition: all 0.2s ease; pointer-events: none; text-align: center;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
     .speech-bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -8px; left: 50%; transform: translateX(-50%) rotate(45deg);
-      width: 14px; height: 14px;
+      content: ""; position: absolute; bottom: -7px; left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px; height: 12px;
       background: var(--surface-solid);
-      border-right: 1.5px solid var(--accent);
-      border-bottom: 1.5px solid var(--accent);
+      border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent);
     }
-    .workstation.speaking .speech-bubble {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
+    .workstation.speaking .speech-bubble { opacity: 1; transform: translateY(0) scale(1); }
 
     .think-badge {
-      position: absolute;
-      top: 12px;
-      background: var(--surface-solid);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-size: 10.5px; font-weight: 800;
-      padding: 4px 11px; border-radius: 999px;
-      opacity: 0; transform: translateY(8px);
-      transition: all 0.2s ease;
-      z-index: 30;
+      position: absolute; top: 8px;
+      background: var(--surface-solid); border: 1.5px solid var(--accent); color: var(--accent);
+      font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      opacity: 0; transform: translateY(6px); transition: all 0.18s ease; z-index: 30;
     }
 
-    /* Animated Character Rig Box */
     .char-stage {
-      position: relative;
-      width: 100%;
-      max-width: 260px;
-      aspect-ratio: 1 / 1.05;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
+      position: relative; width: 100%; max-width: 235px; aspect-ratio: 1 / 1.02;
+      display: flex; justify-content: center; align-items: flex-end;
     }
     .char-halo {
-      position: absolute;
-      width: 78%; height: 74%;
-      bottom: 14%;
-      border-radius: 50%;
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent) 0%, transparent 70%);
-      opacity: 0.28;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      position: absolute; width: 78%; height: 74%; bottom: 14%; border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, transparent 70%);
+      opacity: 0.26;
     }
-    .workstation.speaking .char-halo {
-      opacity: 0.95;
-      animation: haloPulse 0.9s infinite alternate ease-in-out;
-    }
-    @keyframes haloPulse { from { transform: scale(0.96); } to { transform: scale(1.12); } }
+    .workstation.speaking .char-halo { opacity: 0.95; animation: haloPulse 0.9s infinite alternate ease-in-out; }
+    @keyframes haloPulse { from { transform: scale(0.95); } to { transform: scale(1.13); } }
 
     .char-svg {
-      width: 96%; height: 96%;
-      position: relative; z-index: 3;
-      overflow: visible;
+      width: 96%; height: 96%; position: relative; z-index: 3; overflow: visible;
       transform-origin: 50% 92%;
       animation: idleBreath 4.2s ease-in-out infinite;
     }
     .workstation:nth-child(2) .char-svg { animation-delay: -1.1s; }
     .workstation:nth-child(3) .char-svg { animation-delay: -2.2s; }
     .workstation:nth-child(4) .char-svg { animation-delay: -3.1s; }
-    @keyframes idleBreath {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1.01); }
-    }
-    .workstation.speaking .char-svg {
-      animation: talkBob 0.42s ease-in-out infinite alternate;
-    }
-    @keyframes talkBob {
-      from { transform: translateY(0) rotate(-0.8deg) scale(1.02); }
-      to { transform: translateY(-6px) rotate(0.8deg) scale(1.04); }
-    }
+    @keyframes idleBreath { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .workstation.speaking .char-svg { animation: talkBob 0.38s ease-in-out infinite alternate; }
+    @keyframes talkBob { from { transform: translateY(0) rotate(-0.8deg) scale(1.02); } to { transform: translateY(-6px) rotate(0.8deg) scale(1.04); } }
 
-    /* Mouth Lip-Sync & Natural Eye Blink */
-    .eye-lid { transform-origin: center; animation: blinkEye 5.4s infinite; }
-    @keyframes blinkEye {
-      0%, 94%, 100% { transform: scaleY(1); }
-      96.5% { transform: scaleY(0.1); }
-    }
+    .eye-lid { transform-origin: center; animation: blinkEye 5.2s infinite; }
+    @keyframes blinkEye { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.1); } }
     .mouth-talk { opacity: 0; transform-origin: center; }
     .mouth-idle { opacity: 1; }
     .workstation.speaking .mouth-idle { opacity: 0; }
-    .workstation.speaking .mouth-talk {
-      opacity: 1;
-      animation: mouthMove 0.19s infinite alternate ease-in-out;
-    }
-    @keyframes mouthMove {
-      from { transform: scaleY(0.45); }
-      to { transform: scaleY(1.25); }
-    }
+    .workstation.speaking .mouth-talk { opacity: 1; animation: mouthMove 0.18s infinite alternate; }
+    @keyframes mouthMove { from { transform: scaleY(0.45); } to { transform: scaleY(1.25); } }
 
-    /* Live Audio Waveform beside active employee */
     .waveform {
-      position: absolute;
-      right: 6px; top: 24%;
-      display: flex; align-items: center; gap: 3px; height: 34px;
-      opacity: 0; transition: opacity 0.2s ease;
-      z-index: 6;
+      position: absolute; right: 4px; top: 24%;
+      display: flex; align-items: center; gap: 3px; height: 32px;
+      opacity: 0; z-index: 6;
     }
     .workstation.speaking .waveform { opacity: 1; }
-    .wave-bar {
-      width: 4px; height: 8px; border-radius: 99px;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-    .workstation.speaking .wave-bar:nth-child(1) { animation: wave 0.48s 0.00s infinite alternate; }
-    .workstation.speaking .wave-bar:nth-child(2) { animation: wave 0.42s 0.12s infinite alternate; }
-    .workstation.speaking .wave-bar:nth-child(3) { animation: wave 0.52s 0.05s infinite alternate; }
-    .workstation.speaking .wave-bar:nth-child(4) { animation: wave 0.38s 0.18s infinite alternate; }
-    .workstation.speaking .wave-bar:nth-child(5) { animation: wave 0.46s 0.09s infinite alternate; }
-    @keyframes wave { from { height: 7px; } to { height: 32px; } }
+    .wave-bar { width: 4px; height: 7px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .workstation.speaking .wave-bar:nth-child(1) { animation: wave 0.45s 0s infinite alternate; }
+    .workstation.speaking .wave-bar:nth-child(2) { animation: wave 0.4s 0.12s infinite alternate; }
+    .workstation.speaking .wave-bar:nth-child(3) { animation: wave 0.5s 0.05s infinite alternate; }
+    .workstation.speaking .wave-bar:nth-child(4) { animation: wave 0.36s 0.16s infinite alternate; }
+    .workstation.speaking .wave-bar:nth-child(5) { animation: wave 0.44s 0.08s infinite alternate; }
+    @keyframes wave { from { height: 6px; } to { height: 30px; } }
 
-    /* Desk & Nameplate */
     .desk-surface {
-      width: 96%;
-      height: 36px;
-      margin-top: -10px;
+      width: 96%; height: 34px; margin-top: -10px;
       border-radius: 12px 12px 4px 4px;
       background: var(--desk-top);
       border: 1.5px solid var(--border);
       border-top: 2px solid color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,0.22));
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      z-index: 5;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 5;
     }
     .desk-plate {
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--surface-solid);
-      border: 1.5px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.2s ease;
+      padding: 3px 11px; border-radius: 999px;
+      background: var(--surface-solid); border: 1.5px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
     }
     .plate-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .plate-name { font-size: 12px; font-weight: 800; letter-spacing: 0.01em; }
+    .plate-name { font-size: 12px; font-weight: 800; }
     .plate-role { font-size: 10px; color: var(--muted); font-weight: 600; }
 
-    /* Foreground Walnut Conference Table Edge */
+    /* Conference Table Mode Bar */
     .conference-table {
-      position: relative;
-      z-index: 15;
-      width: 100%;
-      height: 44px;
+      position: relative; z-index: 15; width: 100%; height: 44px;
       background: var(--table-wood);
-      border-top: 3px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 0 16px;
-      flex-shrink: 0;
+      border-top: 3px solid rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 0 12px; flex-shrink: 0;
+      overflow-x: auto; scrollbar-width: none;
     }
+    .conference-table::-webkit-scrollbar { display: none; }
     .mode-pill {
       padding: 5px 12px; border-radius: 999px;
-      font-size: 11px; font-weight: 800;
-      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 11.5px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.18);
       background: rgba(0,0,0,0.34); color: #f8fafc;
-      cursor: pointer; white-space: nowrap;
-      transition: all 0.16s ease;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .mode-pill.active { background: #22c55e; color: #052e16; border-color: #4ade80; box-shadow: 0 0 14px rgba(34,197,94,0.5); }
+    .mode-pill.active { background: #22c55e; color: #052e16; border-color: #4ade80; box-shadow: 0 0 14px rgba(34,197,94,0.45); }
 
-    /* Live Cinematic Subtitle Strip */
+    /* Live Subtitle Strip (Desktop) */
     .subtitle-bar {
-      min-height: 44px;
-      padding: 8px 20px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      z-index: 30;
-      flex-shrink: 0;
-      text-align: center;
+      min-height: 46px; padding: 8px 20px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      gap: 9px; font-size: 13.5px; font-weight: 600; z-index: 30; flex-shrink: 0; text-align: center;
     }
     .sub-speaker { font-weight: 800; color: var(--green); flex-shrink: 0; }
-    .sub-text { color: var(--text); max-width: 920px; line-height: 1.4; }
+    .sub-text { color: var(--text); max-width: 960px; line-height: 1.42; }
     .sub-link { color: #38bdf8; text-decoration: underline; font-weight: 700; margin-left: 6px; }
 
-    /* Bottom Director Console (Voice Mic + Quick Chips + Input) */
+    /* Director Console */
     .console {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
+      background: var(--surface); backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
-      padding: 10px 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 35;
-      flex-shrink: 0;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 35; flex-shrink: 0;
     }
     .chips {
       display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
@@ -493,17 +359,16 @@
       padding: 6px 12px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--text); font-size: 11.5px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .chip:hover { border-color: var(--green); transform: translateY(-1px); }
+    .chip:hover { border-color: var(--green); }
     .chip.cta { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.14); color: #4ade80; }
     [data-theme="light"] .chip.cta { color: #15803d; }
 
     .composer {
       max-width: 1200px; width: 100%; margin: 0 auto;
-      display: flex; align-items: center; gap: 9px;
-      background: var(--input-bg);
-      border: 1.5px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      background: var(--input-bg); border: 1.5px solid var(--border);
       border-radius: 16px; padding: 6px 8px;
     }
     .composer:focus-within { border-color: var(--green); }
@@ -514,138 +379,137 @@
       display: grid; place-items: center; flex-shrink: 0;
     }
     .mic-btn.listening {
-      background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ef4444;
-      animation: micPulse 1s infinite;
+      background: rgba(239,68,68,0.22); border-color: #ef4444; color: #ef4444;
+      animation: livePulse 1s infinite;
     }
-    @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); } 50% { box-shadow: 0 0 0 11px rgba(239,68,68,0); } }
     .msg-input {
       flex: 1; border: none; background: transparent; color: var(--text);
       font-family: inherit; font-size: 14px; outline: none; padding: 8px 4px; min-width: 0;
-    }
-    .send-btn {
-      height: 44px; padding: 0 18px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      color: #05101e; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0;
     }
     .voice-mini {
       height: 40px; padding: 0 8px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--text); font-size: 12px; font-weight: 700; flex-shrink: 0;
     }
+    .send-btn {
+      height: 44px; padding: 0 16px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #05101e; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0;
+    }
 
-    /* Slide-out Meeting Transcript & Runs Drawer */
+    /* Slide-out Drawer */
     .drawer {
-      position: fixed;
-      top: 60px; right: 0; bottom: 0;
-      width: min(410px, 100vw);
-      background: var(--surface-solid);
+      position: fixed; top: 58px; right: 0; bottom: 0;
+      width: min(410px, 100vw); background: var(--surface-solid);
       border-left: 1px solid var(--border);
-      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
-      transform: translateX(102%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 60;
-      display: flex; flex-direction: column;
+      box-shadow: -20px 0 60px rgba(0,0,0,0.5);
+      transform: translateX(102%); transition: transform 0.24s ease;
+      z-index: 60; display: flex; flex-direction: column;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      font-weight: 800; font-size: 14px;
-    }
+    .drawer-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; }
     .drawer-tabs { display: flex; border-bottom: 1px solid var(--border); }
-    .d-tab {
-      flex: 1; padding: 10px; border: none; background: transparent;
-      color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
+    .d-tab { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer; border-bottom: 2px solid transparent; }
     .d-tab.active { color: var(--green); border-bottom-color: var(--green); }
-    .drawer-body {
-      flex: 1; overflow-y: auto; padding: 14px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .t-msg {
-      padding: 10px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--input-bg);
-      font-size: 12.5px; line-height: 1.5;
-    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .t-msg { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); font-size: 12.5px; line-height: 1.5; }
     .t-msg.user { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.1); }
     .t-head { font-size: 11px; font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; color: var(--green); }
     .t-msg a { color: #38bdf8; }
-    .run-card {
-      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--input-bg); text-decoration: none; color: var(--text);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12px;
-    }
-    .run-card:hover { border-color: var(--blue); }
+    .run-card { padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); text-decoration: none; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
     .run-pill { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
     .ok { background: rgba(34,197,94,0.18); color: #4ade80; }
     .warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .err { background: rgba(239,68,68,0.2); color: #f87171; }
 
     /* Settings Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px); display: none; place-items: center;
-      padding: 16px; z-index: 100;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.74); backdrop-filter: blur(6px); display: none; place-items: center; padding: 14px; z-index: 100; }
     .modal-bg.open { display: grid; }
-    .modal {
-      width: min(500px, 100%); max-height: 92dvh; overflow-y: auto;
-      background: var(--surface-solid); border: 1px solid var(--border);
-      border-radius: 20px; padding: 20px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column; gap: 12px;
-    }
+    .modal { width: min(500px, 100%); max-height: 92dvh; overflow-y: auto; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
     .modal h3 { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-    .field input, .field select {
-      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 13px;
-    }
+    .field input, .field select { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 13px; }
     .field small { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-primary {
-      padding: 10px 18px; border: none; border-radius: 10px;
-      background: linear-gradient(135deg, #22c55e, #0ea5e9); color: #05101e;
-      font-weight: 800; font-size: 13px; cursor: pointer;
-    }
-    .btn-ghost {
-      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: transparent; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
-    }
+    .btn-primary { padding: 10px 18px; border: none; border-radius: 10px; background: linear-gradient(135deg, #22c55e, #0ea5e9); color: #05101e; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .btn-ghost { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
 
     .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #f8fafc; border: 1px solid var(--green);
       padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
       display: none; z-index: 150; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      max-width: 92vw; text-align: center;
     }
     .toast.show { display: block; }
 
-    /* Mobile Responsive Virtual Office */
+    /* =====================================================================
+       DEDICATED MOBILE PHONE LAYOUT (<= 900px) — Vertical App Experience!
+       ===================================================================== */
     @media (max-width: 900px) {
-      .hud-top { padding: 0 10px; height: 54px; }
+      .hud-top { height: 52px; padding: 0 10px; gap: 6px; }
+      .brand-mark { width: 32px; height: 32px; font-size: 12px; }
+      .brand-text h1 { font-size: 13.5px; }
       .brand-text p { display: none; }
       .hide-sm { display: none; }
-      .wall-screen { top: 8px; padding: 6px 12px; width: 94vw; }
-      .ws-text { font-size: 11px; }
+      .pill-btn { height: 32px; padding: 0 9px; font-size: 11px; }
+      .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+
+      .stats-bar { justify-content: flex-start; padding: 6px 10px; gap: 7px; }
+      .stat-chip { font-size: 10.5px; padding: 4px 9px; }
+
+      .office-stage { overflow-y: auto; justify-content: flex-start; }
+      .office-window { height: 100%; left: 0; right: 0; border: none; opacity: 0.4; }
+      .speech-bubble { display: none !important; } /* Use crisp mobile spotlight card instead */
+
       .office-floor {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        padding: 58px 10px 4px;
-        overflow-y: auto;
-        align-items: center;
+        padding: 12px 10px 6px;
+        flex: 0 0 auto;
+        align-items: stretch;
       }
-      .char-stage { max-width: 145px; }
-      .speech-bubble { font-size: 10.5px; padding: 7px 9px; margin-bottom: 4px; min-height: 36px; -webkit-line-clamp: 2; }
-      .desk-surface { height: 28px; margin-top: -8px; }
-      .plate-name { font-size: 10.5px; }
+      .workstation {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        padding: 8px 6px 6px;
+      }
+      .workstation.speaking {
+        border-color: var(--accent);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 38%, transparent);
+        transform: scale(1.02);
+      }
+      .char-stage { max-width: 112px; margin: 0 auto; }
+      .desk-surface { height: 26px; width: 100%; margin-top: -6px; border-radius: 8px; }
+      .plate-name { font-size: 11px; }
       .plate-role { display: none; }
-      .conference-table { height: 38px; overflow-x: auto; justify-content: flex-start; }
-      .subtitle-bar { font-size: 11.5px; padding: 6px 12px; min-height: 38px; }
+      .waveform { right: -4px; top: 18%; transform: scale(0.75); }
+
+      /* Big readable mobile active speaker spotlight bubble */
+      .mobile-spotlight {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 6px 10px 8px;
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: var(--surface-solid);
+        border: 1.5px solid var(--green);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+        position: relative;
+        z-index: 20;
+      }
+      .ms-head { font-size: 11px; font-weight: 800; color: var(--green); display: flex; justify-content: space-between; }
+      .ms-text { font-size: 13px; line-height: 1.48; color: var(--text); }
+
+      .conference-table { justify-content: flex-start; height: 40px; padding: 0 10px; }
+      .subtitle-bar { display: none; } /* Replaced cleanly by mobile-spotlight */
       .voice-mini { display: none; }
-      .console { padding: 8px 10px 10px; }
+      .console { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+      .send-btn { padding: 0 13px; font-size: 12.5px; }
+      .mic-btn { width: 42px; height: 42px; }
     }
   </style>
 </head>
@@ -656,22 +520,33 @@
       <div class="brand">
         <div class="brand-mark">AP</div>
         <div class="brand-text">
-          <h1>ArthPixel Virtual AI Office</h1>
-          <p><span class="live-dot"></span> <span id="hudStatusText">4 AI Employees Online • Daily Cloud Cron 9:00 AM IST</span></p>
+          <h1>ArthPixel AI Office</h1>
+          <p><span class="live-dot"></span> <span id="hudStatusText">Live Channel Stats + Auto 9AM IST</span></p>
         </div>
       </div>
 
       <div class="hud-controls">
-        <button class="pill-btn live-call" id="liveCallBtn" title="Hands-Free LIVE Voice Call + Text Hybrid Mode">📞 <span class="hide-sm">LIVE Call</span></button>
-        <button class="pill-btn auto-on" id="autoModeBtn" title="When ON, team decides topics & dispatches GitHub Actions automatically">🤖 <span class="hide-sm">Autopilot:</span> <b id="autoStateLabel">ON</b></button>
-        <button class="pill-btn" id="autoSpeakBtn" title="Auto-Speak Replies">🔊 <span class="hide-sm">Voice</span></button>
-        <button class="pill-btn" id="drawerBtn">📋 <span class="hide-sm">Transcript & Runs</span></button>
+        <button class="pill-btn live-call on" id="liveCallBtn" title="Hands-Free Direct LIVE Voice + Text">📞 <span class="hide-sm">LIVE</span></button>
+        <button class="pill-btn auto-on" id="autoModeBtn" title="Team Autopilot">🤖 <span class="hide-sm">Auto:</span> <b id="autoStateLabel">ON</b></button>
+        <button class="pill-btn active" id="autoSpeakBtn" title="Voice Replies ON/OFF">🔊</button>
+        <button class="pill-btn" id="drawerBtn" title="Transcript & Runs">📋 <span class="hide-sm">Logs</span></button>
         <button class="icon-btn" id="themeBtn" title="Dark / Light Mode">🌙</button>
-        <button class="icon-btn" id="settingsBtn" title="API Keys & GitHub Settings">⚙️</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings & API Keys">⚙️</button>
       </div>
     </header>
 
-    <!-- VIRTUAL OFFICE CONFERENCE ROOM -->
+    <!-- LIVE YOUTUBE CHANNEL STATS BAR (PC & PHONE) -->
+    <div class="stats-bar" id="statsBar">
+      <span class="stat-chip">👥 Subs: <b id="stSubs">--</b></span>
+      <span class="stat-chip info">👁 Views: <b id="stViews">--</b></span>
+      <span class="stat-chip">🎬 Videos: <b id="stVids">--</b></span>
+      <span class="stat-chip warn">📅 Today: <b id="stToday">--</b></span>
+      <span class="stat-chip" id="stRunChip">☁️ Cloud: <b id="stRun">--</b></span>
+      <button class="stat-chip" id="refreshStatsBtn" style="cursor:pointer;">🔄 Refresh</button>
+      <a class="stat-link" href="https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h" target="_blank" rel="noopener">Drive ↗</a>
+    </div>
+
+    <!-- VIRTUAL OFFICE STAGE -->
     <section class="office-stage">
       <div class="office-backdrop">
         <div class="office-window">
@@ -685,125 +560,89 @@
             <rect x="742" y="30" width="82" height="230" fill="var(--city-bldg)" rx="4"/>
             <rect x="850" y="95" width="115" height="165" fill="var(--city-bldg)" rx="4"/>
             <rect x="985" y="60" width="90" height="200" fill="var(--city-bldg)" rx="4"/>
-            <rect x="1090" y="110" width="85" height="150" fill="var(--city-bldg)" rx="4"/>
             <g fill="var(--city-win)" opacity="0.45">
-              <rect x="60" y="110" width="10" height="12"/><rect x="88" y="110" width="10" height="12"/><rect x="60" y="140" width="10" height="12"/>
-              <rect x="166" y="78" width="10" height="12"/><rect x="192" y="108" width="10" height="12"/><rect x="166" y="138" width="10" height="12"/>
-              <rect x="390" y="65" width="12" height="14"/><rect x="418" y="95" width="12" height="14"/><rect x="390" y="128" width="12" height="14"/>
-              <rect x="760" y="55" width="12" height="14"/><rect x="788" y="90" width="12" height="14"/><rect x="760" y="125" width="12" height="14"/>
-              <rect x="1008" y="85" width="12" height="14"/><rect x="1035" y="118" width="12" height="14"/>
+              <rect x="60" y="110" width="10" height="12"/><rect x="88" y="110" width="10" height="12"/>
+              <rect x="166" y="78" width="10" height="12"/><rect x="192" y="108" width="10" height="12"/>
+              <rect x="390" y="65" width="12" height="14"/><rect x="760" y="55" width="12" height="14"/>
+              <rect x="1008" y="85" width="12" height="14"/>
             </g>
           </svg>
           <div class="window-mullions"></div>
         </div>
-        <div class="ceiling-lights">
-          <div class="lamp"></div><div class="lamp"></div><div class="lamp"></div>
-        </div>
       </div>
 
-      <!-- Wall Command Monitor (Live Actions Status) -->
-      <div class="wall-screen">
-        <div class="ws-left">
-          <span class="ws-tag" id="wsBadge">CLOUD READY</span>
-          <span class="ws-text" id="wsText">ArthPixel Learn • Auto 60s 3D Remotion Pipeline Connected</span>
-        </div>
-        <a class="ws-link" id="wsLink" href="https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h" target="_blank" rel="noopener">Drive Shorts ↗</a>
-      </div>
-
-      <!-- 4 ANIMATED ILLUSTRATED EMPLOYEES AT THEIR DESKS -->
-      <div class="office-floor" id="officeFloor">
-        <!-- MAYA — YouTube Manager -->
+      <!-- 4 ANIMATED ILLUSTRATED EMPLOYEES -->
+      <div class="office-floor">
+        <!-- MAYA -->
         <div class="workstation" data-agent="maya" style="--accent:#ef4444;">
-          <div class="think-badge">Thinking...</div>
-          <div class="speech-bubble" id="bubble-maya">नमस्ते बॉस! आज का अपलोड और शेड्यूल मैं संभाल रही हूँ।</div>
+          <div class="think-badge">Checking...</div>
+          <div class="speech-bubble" id="bubble-maya">Namaste Boss! Channel status aur uploads mere paas hain.</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
             <svg class="char-svg" viewBox="0 0 240 250">
-              <!-- Office Chair Back -->
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#ef4444" stroke-width="2" opacity="0.9"/>
-              <!-- Back Hair -->
+              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
               <path d="M72 95 C68 35, 172 35, 168 95 L176 155 C150 142, 90 142, 64 155 Z" fill="#1e1314"/>
-              <!-- Shoulders & Crimson Blazer -->
               <path d="M46 248 C48 188, 78 164, 120 164 C162 164, 192 188, 194 248 Z" fill="#dc2626"/>
               <path d="M96 164 L120 212 L144 164 L132 164 L120 192 L108 164 Z" fill="#f8fafc"/>
               <path d="M92 164 L120 218 L104 248 L72 248 Z" fill="#b91c1c"/>
               <path d="M148 164 L120 218 L136 248 L168 248 Z" fill="#b91c1c"/>
-              <!-- Neck -->
               <rect x="106" y="138" width="28" height="32" rx="10" fill="#e5a97c"/>
-              <!-- Head (3D shaded) -->
               <defs><radialGradient id="skinMaya" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f7c8a0"/><stop offset="100%" stop-color="#d49365"/></radialGradient></defs>
               <ellipse cx="120" cy="98" rx="44" ry="48" fill="url(#skinMaya)"/>
-              <!-- Hair Front Bangs -->
               <path d="M76 92 C78 46, 162 46, 164 92 C152 68, 108 62, 76 92 Z" fill="#231416"/>
-              <!-- Glasses -->
               <rect x="86" y="88" width="29" height="20" rx="7" fill="rgba(255,255,255,0.12)" stroke="#111827" stroke-width="3.5"/>
               <rect x="125" y="88" width="29" height="20" rx="7" fill="rgba(255,255,255,0.12)" stroke="#111827" stroke-width="3.5"/>
               <line x1="115" y1="97" x2="125" y2="97" stroke="#111827" stroke-width="3.5"/>
-              <!-- Eyes -->
               <g class="eye-lid"><circle cx="101" cy="98" r="4.8" fill="#1e293b"/><circle cx="102.5" cy="96.5" r="1.6" fill="#fff"/></g>
               <g class="eye-lid"><circle cx="139" cy="98" r="4.8" fill="#1e293b"/><circle cx="140.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <!-- Mouth -->
               <path class="mouth-idle" d="M108 122 Q120 132 132 122" fill="none" stroke="#991b1b" stroke-width="3.5" stroke-linecap="round"/>
               <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7f1d1d"/>
-              <!-- Mini Glowing YouTube Monitor on Side -->
               <rect x="12" y="182" width="56" height="40" rx="7" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
               <polygon points="35,194 35,210 49,202" fill="#ef4444"/>
             </svg>
           </div>
-          <div class="desk-surface">
-            <div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Maya</span><span class="plate-role">YouTube Manager</span></div>
-          </div>
+          <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Maya</span><span class="plate-role">YouTube Manager</span></div></div>
         </div>
 
-        <!-- KAVYA — Thumbnail & Design Director -->
+        <!-- KAVYA -->
         <div class="workstation" data-agent="kavya" style="--accent:#f59e0b;">
-          <div class="think-badge">Sketching...</div>
-          <div class="speech-bubble" id="bubble-kavya">High-CTR thumbnails और बोल्ड हुक्स के लिए मैं तैयार हूँ!</div>
+          <div class="think-badge">Designing...</div>
+          <div class="speech-bubble" id="bubble-kavya">High-CTR thumbnails aur bold hooks ready hain!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
             <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2" opacity="0.9"/>
+              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
               <path d="M70 96 C66 36, 174 36, 170 96 L180 148 L60 148 Z" fill="#2c1d18"/>
-              <!-- Amber Designer Sweater -->
               <path d="M46 248 C50 186, 80 164, 120 164 C160 164, 190 186, 194 248 Z" fill="#d97706"/>
-              <path d="M98 164 Q120 186 142 164 Z" fill="#fef3c7"/>
-              <!-- Creative Scarf -->
               <path d="M88 168 Q120 198 152 168 L148 186 Q120 208 92 186 Z" fill="#fbbf24"/>
               <rect x="106" y="138" width="28" height="32" rx="10" fill="#e6ac80"/>
               <defs><radialGradient id="skinKavya" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f9cea9"/><stop offset="100%" stop-color="#d5966a"/></radialGradient></defs>
               <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinKavya)"/>
-              <!-- Stylish Artist Beret -->
               <ellipse cx="114" cy="56" rx="48" ry="18" transform="rotate(-10 114 56)" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
               <circle cx="110" cy="39" r="5" fill="#b45309"/>
-              <!-- Eyes -->
               <g class="eye-lid"><circle cx="101" cy="98" r="5" fill="#1e293b"/><circle cx="102.5" cy="96" r="1.8" fill="#fff"/></g>
               <g class="eye-lid"><circle cx="139" cy="98" r="5" fill="#1e293b"/><circle cx="140.5" cy="96" r="1.8" fill="#fff"/></g>
-              <!-- Mouth -->
               <path class="mouth-idle" d="M107 121 Q120 133 133 121" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
               <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <!-- Color Palette Tablet -->
               <rect x="172" y="182" width="56" height="42" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
               <circle cx="187" cy="200" r="6" fill="#22c55e"/><circle cx="201" cy="200" r="6" fill="#ef4444"/><circle cx="215" cy="200" r="6" fill="#facc15"/>
               <rect x="182" y="212" width="36" height="4" rx="2" fill="#94a3b8"/>
             </svg>
           </div>
-          <div class="desk-surface">
-            <div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Kavya</span><span class="plate-role">Design Director</span></div>
-          </div>
+          <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Kavya</span><span class="plate-role">Design Director</span></div></div>
         </div>
 
-        <!-- ROHAN — 3D Video Editor -->
+        <!-- ROHAN -->
         <div class="workstation" data-agent="rohan" style="--accent:#22c55e;">
           <div class="think-badge">Rendering...</div>
-          <div class="speech-bubble" id="bubble-rohan">60s 3D Remotion पाइपलाइन रेडी है — बोलो क्या रेंडर करूँ!</div>
+          <div class="speech-bubble" id="bubble-rohan">60s 3D Remotion pipeline ready hai!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
             <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#22c55e" stroke-width="2" opacity="0.9"/>
-              <!-- Emerald Tech Hoodie -->
+              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
               <path d="M44 248 C48 184, 78 164, 120 164 C162 164, 192 184, 196 248 Z" fill="#15803d"/>
               <path d="M88 164 Q120 198 152 164 L144 248 L96 248 Z" fill="#166534"/>
               <line x1="108" y1="184" x2="108" y2="218" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
@@ -811,105 +650,92 @@
               <rect x="106" y="138" width="28" height="32" rx="10" fill="#d99a6c"/>
               <defs><radialGradient id="skinRohan" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f0bd93"/><stop offset="100%" stop-color="#c68658"/></radialGradient></defs>
               <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinRohan)"/>
-              <!-- Studio Hair -->
               <path d="M76 86 C76 42, 166 42, 166 86 C158 64, 134 56, 114 62 C98 58, 84 68, 76 86 Z" fill="#171717"/>
-              <!-- Pro Studio Headphones -->
               <path d="M72 98 C72 38, 168 38, 168 98" fill="none" stroke="#0f172a" stroke-width="8"/>
               <rect x="64" y="82" width="16" height="36" rx="8" fill="#22c55e" stroke="#052e16" stroke-width="2"/>
               <rect x="160" y="82" width="16" height="36" rx="8" fill="#22c55e" stroke="#052e16" stroke-width="2"/>
-              <!-- Eyes -->
               <g class="eye-lid"><circle cx="101" cy="98" r="5" fill="#1e293b"/><circle cx="102.5" cy="96" r="1.8" fill="#fff"/></g>
               <g class="eye-lid"><circle cx="139" cy="98" r="5" fill="#1e293b"/><circle cx="140.5" cy="96" r="1.8" fill="#fff"/></g>
-              <!-- Mouth -->
               <path class="mouth-idle" d="M108 122 Q120 131 132 122" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/>
               <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <!-- Mini 3D Chart Timeline Monitor -->
               <rect x="10" y="182" width="58" height="42" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
-              <rect x="20" y="202" width="6" height="14" fill="#22c55e"/>
-              <rect x="31" y="196" width="6" height="20" fill="#ef4444"/>
-              <rect x="42" y="190" width="6" height="26" fill="#22c55e"/>
-              <rect x="53" y="187" width="6" height="29" fill="#4ade80"/>
+              <rect x="20" y="202" width="6" height="14" fill="#22c55e"/><rect x="31" y="196" width="6" height="20" fill="#ef4444"/><rect x="42" y="190" width="6" height="26" fill="#22c55e"/><rect x="53" y="187" width="6" height="29" fill="#4ade80"/>
             </svg>
           </div>
-          <div class="desk-surface">
-            <div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Rohan</span><span class="plate-role">3D Video Editor</span></div>
-          </div>
+          <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Rohan</span><span class="plate-role">3D Video Editor</span></div></div>
         </div>
 
-        <!-- ARJUN — Research & Growth Strategist -->
+        <!-- ARJUN -->
         <div class="workstation" data-agent="arjun" style="--accent:#38bdf8;">
           <div class="think-badge">Analyzing...</div>
-          <div class="speech-bubble" id="bubble-arjun">Nifty & BankNifty ट्रेंड्स ट्रैक कर रहा हूँ — 1000 subs मिशन!</div>
+          <div class="speech-bubble" id="bubble-arjun">Nifty & BankNifty trends track ho rahe hain!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
             <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2" opacity="0.9"/>
-              <!-- Sky Blue Smart Shirt & Navy Vest -->
+              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
               <path d="M46 248 C50 186, 80 164, 120 164 C160 164, 190 186, 194 248 Z" fill="#0284c7"/>
               <path d="M98 164 L120 218 L142 164 Z" fill="#e0f2fe"/>
               <path d="M116 172 L124 172 L128 228 L120 240 L112 228 Z" fill="#0f172a"/>
               <rect x="106" y="138" width="28" height="32" rx="10" fill="#de9e70"/>
               <defs><radialGradient id="skinArjun" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f2c096"/><stop offset="100%" stop-color="#c9885b"/></radialGradient></defs>
               <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinArjun)"/>
-              <!-- Sharp Side-Part Hair -->
               <path d="M77 88 C76 42, 166 42, 164 88 C154 66, 128 58, 77 88 Z" fill="#1c1917"/>
-              <!-- Smart Glasses -->
               <circle cx="101" cy="98" r="14" fill="rgba(56,189,248,0.12)" stroke="#0f172a" stroke-width="3"/>
               <circle cx="139" cy="98" r="14" fill="rgba(56,189,248,0.12)" stroke="#0f172a" stroke-width="3"/>
               <line x1="115" y1="98" x2="125" y2="98" stroke="#0f172a" stroke-width="3"/>
-              <!-- Eyes -->
               <g class="eye-lid"><circle cx="101" cy="98" r="4.8" fill="#1e293b"/><circle cx="102.5" cy="96.5" r="1.6" fill="#fff"/></g>
               <g class="eye-lid"><circle cx="139" cy="98" r="4.8" fill="#1e293b"/><circle cx="140.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <!-- Mouth -->
               <path class="mouth-idle" d="M108 122 Q120 130 132 122" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/>
               <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <!-- Hologram Growth Chart Screen -->
               <rect x="172" y="182" width="56" height="42" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
               <polyline points="180,214 192,205 204,208 220,190" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
               <circle cx="220" cy="190" r="3.5" fill="#4ade80"/>
             </svg>
           </div>
-          <div class="desk-surface">
-            <div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Arjun</span><span class="plate-role">Research & Growth</span></div>
-          </div>
+          <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Arjun</span><span class="plate-role">Research & Growth</span></div></div>
         </div>
       </div>
 
-      <!-- Conference Table Mode Bar -->
+      <!-- MOBILE SPOTLIGHT RESPONSE CARD -->
+      <div class="mobile-spotlight" id="mobileSpotlight">
+        <div class="ms-head"><span id="msSpeaker">OFFICE HQ</span><span id="msState">Ready</span></div>
+        <div class="ms-text" id="msText">Screen par kahin bhi tap karke seedha LIVE boliye — ya neeche type kijiye!</div>
+      </div>
+
       <div class="conference-table">
-        <button class="mode-pill active" data-target="meeting">All-Team Meeting</button>
-        <button class="mode-pill" data-target="maya">Maya (YouTube)</button>
-        <button class="mode-pill" data-target="kavya">Kavya (Design)</button>
-        <button class="mode-pill" data-target="rohan">Rohan (3D Editor)</button>
-        <button class="mode-pill" data-target="arjun">Arjun (Growth)</button>
+        <button class="mode-pill active" data-target="meeting">All-Team</button>
+        <button class="mode-pill" data-target="maya">Maya</button>
+        <button class="mode-pill" data-target="kavya">Kavya</button>
+        <button class="mode-pill" data-target="rohan">Rohan</button>
+        <button class="mode-pill" data-target="arjun">Arjun</button>
       </div>
     </section>
 
-    <!-- LIVE CINEMATIC SUBTITLE BAR -->
-    <div class="subtitle-bar" id="subtitleBar">
+    <!-- DESKTOP SUBTITLE BAR -->
+    <div class="subtitle-bar">
       <span class="sub-speaker" id="subSpeaker">OFFICE HQ:</span>
-      <span class="sub-text" id="subText">माइक दबाकर हिंदी/Hinglish में बोलें या "आज का वीडियो खुद बनाओ" बोलकर टीम को पूरी ज़िम्मेदारी सौंपें!</span>
+      <span class="sub-text" id="subText">Direct LIVE Voice ON hai — screen par kahin bhi tap karke seedha Hinglish me boliye ya neeche type kijiye!</span>
     </div>
 
     <!-- DIRECTOR CONSOLE -->
     <div class="console">
       <div class="chips" id="quickChips">
-        <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Team, आज का 60s 3D Short खुद चुनो और बनाओ</button>
-        <button class="chip" data-cmd="आज के लिए best BankNifty topic + thumbnail + script डिस्कस करो">📊 Team Brainstorm</button>
-        <button class="chip" data-cmd="GitHub Actions का स्टेटस और पिछले रन बताओ">🔄 Check Cloud Runs</button>
-        <button class="chip" data-cmd="1000 subscribers के लिए इस हफ्ते का स्मार्ट प्लान दो">🎯 1K Subs Roadmap</button>
+        <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Aaj ka 3D Short khud banao</button>
+        <button class="chip" data-cmd="Aaj ka channel status batao views likes subscribers aur uploads">📊 Aaj ka Channel Status</button>
+        <button class="chip" data-cmd="Nifty BankNifty ke top 3 Shorts topic batao">💡 Top 3 Ideas</button>
+        <button class="chip" data-cmd="GitHub Actions ke pichle run ka status batao">☁️ Cloud Status</button>
       </div>
       <div class="composer">
-        <button class="mic-btn" id="micBtn" title="Speak in Hindi / Hinglish">🎤</button>
-        <input class="msg-input" id="msgInput" type="text" placeholder="मीटिंग में बोलें या लिखें... (जैसे: BankNifty Reversal पर Short बनाओ)" />
+        <button class="mic-btn" id="micBtn" title="Speak directly in Hinglish">🎤</button>
+        <input class="msg-input" id="msgInput" type="text" placeholder="Seedha boliye ya likhiye (e.g. Aaj ka channel status batao)..." />
         <select class="voice-mini" id="ttsVoiceSelect" title="3D Short Voice">
           <option value="Puck">Puck (M)</option>
           <option value="Kore">Kore (F)</option>
           <option value="Aoede">Aoede (F)</option>
           <option value="Charon">Charon (M)</option>
         </select>
-        <button class="send-btn" id="sendBtn">Speak ➤</button>
+        <button class="send-btn" id="sendBtn">Send ➤</button>
       </div>
     </div>
   </div>
@@ -919,14 +745,14 @@
     <div class="drawer-head">
       <span>📋 Office Records</span>
       <div style="display:flex;gap:6px;">
-        <button class="icon-btn" id="exportBtn" title="Export Transcript JSON">💾</button>
-        <button class="icon-btn" id="clearBtn" title="Clear History">🗑️</button>
+        <button class="icon-btn" id="exportBtn" title="Export JSON">💾</button>
+        <button class="icon-btn" id="clearBtn" title="Clear Logs">🗑️</button>
         <button class="icon-btn" id="closeDrawerBtn">✕</button>
       </div>
     </div>
     <div class="drawer-tabs">
       <button class="d-tab active" data-tab="chat">Meeting Transcript</button>
-      <button class="d-tab" data-tab="runs">GitHub Actions Runs</button>
+      <button class="d-tab" data-tab="runs">GitHub Runs</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
@@ -934,25 +760,25 @@
   <!-- SETTINGS MODAL (localStorage ONLY — ZERO hardcoded keys) -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
-      <h3>
-        <span>⚙️ AI Office & Authority Settings</span>
-        <button class="icon-btn" id="closeSettingsBtn">✕</button>
-      </h3>
-      <p style="font-size:11.5px;color:var(--muted);line-height:1.45;">
-        सुरक्षा नियम: आपकी कोई भी API Key या Token इस कोड में हार्डकोड नहीं है। सब कुछ सिर्फ़ आपके डिवाइस के <code>localStorage</code> में रहता है।
+      <h3><span>⚙️ Office Settings & Live Keys</span><button class="icon-btn" id="closeSettingsBtn">✕</button></h3>
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.4;">
+        Sabhi keys sirf aapke browser ke <code>localStorage</code> me safe save hoti hain — code ya public GitHub me koi secret nahi hai.
       </p>
       <div class="field">
-        <label>Gemini API Key (Free AI Brain — Google AI Studio)</label>
-        <input type="password" id="cfgGemini" placeholder="AQ... या AIza..." />
+        <label>Gemini API Key (Primary Fast Hinglish Brain)</label>
+        <input type="password" id="cfgGemini" placeholder="AQ... ya AIza..." />
       </div>
       <div class="field">
-        <label>OpenRouter API Key (Optional Free Fallback)</label>
+        <label>YouTube Data API Key (Live Channel Views / Likes / Today Uploads)</label>
+        <input type="password" id="cfgYtKey" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label>OpenRouter API Key (Optional Backup)</label>
         <input type="password" id="cfgOpenRouter" placeholder="sk-or-v1-..." />
       </div>
       <div class="field">
-        <label>GitHub Personal Access Token (PAT) — Auto Dispatch Authority</label>
-        <input type="password" id="cfgPat" placeholder="github_pat_... (Actions: Read & Write)" />
-        <small>Fine-grained token में <b>arthpixel-youtube-6agents-pro</b> पर <b>Actions: Read and write</b> दें — इसके बाद आपको GitHub खोलने की ज़रूरत नहीं पड़ेगी!</small>
+        <label>GitHub PAT (Actions: Read & Write)</label>
+        <input type="password" id="cfgPat" placeholder="github_pat_..." />
       </div>
       <div class="field">
         <label>Runner Repo (owner/repo)</label>
@@ -960,28 +786,27 @@
       </div>
       <div class="row2">
         <div class="field">
-          <label>Workflow File</label>
-          <input type="text" id="cfgWf" value="generate_video.yml" />
+          <label>Channel ID</label>
+          <input type="text" id="cfgChannelId" value="UCKZrHV4usZpwt4RNFSgBLBw" />
         </div>
         <div class="field">
           <label>Default Privacy</label>
           <select id="cfgPrivacy">
-            <option value="private">🔒 Private (Safe)</option>
+            <option value="private">🔒 Private</option>
             <option value="unlisted">🔗 Unlisted</option>
-            <option value="public">🌍 Public (Direct Live)</option>
+            <option value="public">🌍 Public</option>
           </select>
         </div>
       </div>
       <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
-          <input type="checkbox" id="cfgPublish" />
-          Auto-upload to YouTube
+          <input type="checkbox" id="cfgPublish" checked />
+          Auto-upload to YouTube (9:00 AM IST + Office)
         </label>
-        <small>(Off = Save in Drive & GitHub Artifact)</small>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
         <button class="btn-ghost" id="cancelSettingsBtn">Cancel</button>
-        <button class="btn-primary" id="saveSettingsBtn">💾 Save & Grant Authority</button>
+        <button class="btn-primary" id="saveSettingsBtn">💾 Save & Refresh Live Data</button>
       </div>
     </div>
   </div>
@@ -989,22 +814,24 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const STRICT_LANG_RULE = "STRICT RULE: Reply ONLY in simple, clear, natural HINGLISH (Hindi written in English/Roman letters, e.g. 'Aaj channel par 4 videos upload hue hain'). NEVER use Chinese, Japanese, Arabic, Cyrillic, or broken symbols! Keep answer crisp: max 2 short sentences (under 35 words).";
+
     const TEAM = {
       maya: {
-        id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.12, rate: 1.04,
-        system: "You are Maya, YouTube Content & Publishing Manager for ArthPixel Learn (@arthpixellearn, Indian Hindi Stock Market channel). Speak crisp, confident Hinglish in 2-3 short natural sentences (max 55 words) like you are speaking live in a boardroom meeting. Focus on topics, upload schedule (12:30/17:30/20:30 IST, Education category 27), and GitHub Actions status."
+        id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.1, rate: 1.03,
+        system: `You are Maya, YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education channel). Report exact live views, likes, subscribers, uploads today, and GitHub Actions status from the provided context. ${STRICT_LANG_RULE}`
       },
       kavya: {
-        id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.24, rate: 1.02,
-        system: "You are Kavya, Thumbnail & Visual Design Director for ArthPixel Learn. Speak energetic Hinglish in 2-3 short sentences (max 55 words) like a live meeting. Give punchy 2-4 word thumbnail text hooks, high-contrast color combos, and scroll-stopping title ideas."
+        id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.2, rate: 1.02,
+        system: `You are Kavya, Thumbnail & Title Design Director for ArthPixel Learn. Suggest bold 2-4 word thumbnail text hooks, colors, and catchy educational trading titles. ${STRICT_LANG_RULE}`
       },
       rohan: {
-        id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.9, rate: 1.05,
-        system: "You are Rohan, 3D Remotion Video Editor controlling exact 60.00s vertical (1080x1920) Shorts with natural Gemini TTS voice (Puck/Kore/Aoede/Charon), glowing 3D candles, Retest arrows, Risk-Reward zones, neon word-by-word captions, and auto-upload to Google Drive. Speak crisp Hinglish in 2-3 short sentences (max 55 words)."
+        id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.9, rate: 1.04,
+        system: `You are Rohan, 3D Remotion Video Editor managing exact 60-second vertical Hindi Shorts (Puck/Kore/Aoede/Charon voices, glowing 3D candles, Retest arrows, Risk-Reward zones, auto Drive + YouTube upload). ${STRICT_LANG_RULE}`
       },
       arjun: {
-        id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.97, rate: 1.0,
-        system: "You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. Key channel fact: actionable Nifty/BankNifty chart setups & rules beat generic mindset quotes by 10x. Speak sharp Hinglish in 2-3 short sentences (max 55 words) with concrete topics & 1000-subscriber growth focus."
+        id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 1.0,
+        system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. Channel insight: Nifty/BankNifty chart setups & rules get 10x more views than mindset quotes. Focus on 1000-subscriber growth. ${STRICT_LANG_RULE}`
       }
     };
 
@@ -1019,29 +846,41 @@
       "Hammer Reversal Candlestick at Strong Support Zone",
     ];
 
-    const CFG_KEY = "arthpixel_virtual_office_cfg_v2";
-    const LOG_KEY = "arthpixel_virtual_office_log_v2";
-    const THEME_KEY = "arthpixel_virtual_office_theme_v2";
+    const CFG_KEY = "arthpixel_virtual_office_cfg_v3";
+    const LOG_KEY = "arthpixel_virtual_office_log_v3";
+    const THEME_KEY = "arthpixel_virtual_office_theme_v3";
 
+    // Carry over keys from v2 automatically so user never re-types!
+    const oldV2 = parseJson(localStorage.getItem("arthpixel_virtual_office_cfg_v2"), {});
     let cfg = {
-      geminiKey: "", openrouterKey: "", pat: "",
+      geminiKey: oldV2.geminiKey || "",
+      openrouterKey: oldV2.openrouterKey || "",
+      pat: oldV2.pat || "",
+      ytKey: "",
+      channelId: "UCKZrHV4usZpwt4RNFSgBLBw",
       repo: "GTA778g/arthpixel-youtube-6agents-pro",
       wf: "generate_video.yml",
       branch: "main",
-      privacy: "private",
-      publish: false,
-      voice: "Puck",
+      privacy: oldV2.privacy || "private",
+      publish: true, // Matches GitHub Variable PUBLISH_TO_YOUTUBE=true
+      voice: oldV2.voice || "Puck",
       autoSpeak: true,
       autopilot: true,
+      liveCall: true,
       ...parseJson(localStorage.getItem(CFG_KEY), {})
     };
+
     let logs = parseJson(localStorage.getItem(LOG_KEY), []);
     let targetMode = "meeting";
     let drawerTab = "chat";
     let lastRuns = [];
+    let channelStats = null;
     let recognition = null;
     let listening = false;
     let busy = false;
+    let liveCallMode = !!cfg.liveCall;
+    let liveFinalText = "";
+    let audioUnlocked = false;
 
     function parseJson(s, fb) { try { return s ? JSON.parse(s) : fb; } catch { return fb; } }
     function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); refreshHud(); }
@@ -1052,31 +891,129 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem(THEME_KEY, theme);
-      document.getElementById("themeBtn").textContent = theme === "dark" ? "🌙" : "☀️";
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(THEME_KEY, t);
+      document.getElementById("themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
     }
 
     function refreshHud() {
-      const ready = !!(cfg.geminiKey || cfg.openrouterKey) && !!cfg.pat;
-      document.getElementById("hudStatusText").textContent = ready
-        ? "Team Autonomous & Connected • Daily Cloud Cron 9:00 AM IST"
-        : "Click ⚙️ to connect Gemini Key & GitHub PAT for Full Authority";
-      const ab = document.getElementById("autoModeBtn");
-      ab.classList.toggle("auto-on", cfg.autopilot);
+      const liveBtn = document.getElementById("liveCallBtn");
+      liveBtn.classList.toggle("on", liveCallMode);
+      liveBtn.innerHTML = liveCallMode ? `🔴 <span class="hide-sm">LIVE ON</span>` : `📞 <span class="hide-sm">LIVE</span>`;
+      document.getElementById("autoModeBtn").classList.toggle("auto-on", cfg.autopilot);
       document.getElementById("autoStateLabel").textContent = cfg.autopilot ? "ON" : "OFF";
       document.getElementById("autoSpeakBtn").classList.toggle("active", cfg.autoSpeak);
+      const ready = !!(cfg.geminiKey || cfg.openrouterKey);
+      document.getElementById("hudStatusText").textContent = ready
+        ? `Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • Daily 9AM IST`
+        : "⚙️ Settings me Gemini Key jodein";
     }
 
-    function setActiveAgentVisual(agentId, mode = "idle", bubbleText = "") {
+    // Reject garbled/non-Hindi-Latin outputs (e.g. accidental Chinese tokens from fallback models)
+    function isCleanHinglish(txt) {
+      if (!txt || txt.trim().length < 2) return false;
+      const weird = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff]/;
+      return !weird.test(txt);
+    }
+
+    function sanitizeReply(txt) {
+      return (txt || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/\*\*/g, "").trim();
+    }
+
+    // Fetch LIVE YouTube Stats (direct API if ytKey saved, else public channel_stats.json snapshot)
+    async function loadChannelStats() {
+      const cid = cfg.channelId || "UCKZrHV4usZpwt4RNFSgBLBw";
+      if (cfg.ytKey) {
+        try {
+          const chR = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${cid}&key=${encodeURIComponent(cfg.ytKey)}`);
+          if (chR.ok) {
+            const ch = (await chR.json()).items?.[0];
+            if (ch) {
+              const uploadsId = ch.contentDetails.relatedPlaylists.uploads;
+              const plR = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${uploadsId}&maxResults=15&key=${encodeURIComponent(cfg.ytKey)}`);
+              const vIds = ((await plR.json()).items || []).map((i) => i.contentDetails.videoId);
+              const vR = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${vIds.join(",")}&key=${encodeURIComponent(cfg.ytKey)}`);
+              const vData = (await vR.json()).items || [];
+              const todayIst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+              let todayCount = 0;
+              const recent = vData.map((v) => {
+                const dIst = v.snippet.publishedAt
+                  ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(v.snippet.publishedAt))
+                  : "";
+                if (dIst === todayIst) todayCount++;
+                return {
+                  id: v.id,
+                  title: v.snippet.title,
+                  published_ist_date: dIst,
+                  views: Number(v.statistics.viewCount || 0),
+                  likes: Number(v.statistics.likeCount || 0),
+                  comments: Number(v.statistics.commentCount || 0),
+                };
+              });
+              const topVid = [...recent].sort((a, b) => b.views - a.views)[0] || null;
+              channelStats = {
+                title: ch.snippet.title,
+                handle: ch.snippet.customUrl || "@arthpixellearn",
+                subscribers: Number(ch.statistics.subscriberCount || 0),
+                total_views: Number(ch.statistics.viewCount || 0),
+                video_count: Number(ch.statistics.videoCount || 0),
+                uploaded_today_ist: todayCount,
+                today_ist: todayIst,
+                updated_at_ist: "Live API",
+                top_recent_video: topVid,
+                recent_videos: recent.slice(0, 8),
+              };
+              renderStatsBar();
+              return channelStats;
+            }
+          }
+        } catch (e) { console.warn("Live YT stats failed:", e); }
+      }
+
+      // Fallback to public non-secret snapshot file in repo
+      try {
+        const snap = await fetch("./channel_stats.json?t=" + Date.now());
+        if (snap.ok) {
+          channelStats = await snap.json();
+          renderStatsBar();
+        }
+      } catch {}
+      return channelStats;
+    }
+
+    function renderStatsBar() {
+      if (!channelStats) return;
+      document.getElementById("stSubs").textContent = channelStats.subscribers.toLocaleString("en-IN");
+      document.getElementById("stViews").textContent = channelStats.total_views.toLocaleString("en-IN");
+      document.getElementById("stVids").textContent = channelStats.video_count.toLocaleString("en-IN");
+      document.getElementById("stToday").textContent = `${channelStats.uploaded_today_ist} video`;
+    }
+
+    function buildStatsContextText() {
+      if (!channelStats) return "Channel stats unavailable right now.";
+      const recentLikes = (channelStats.recent_videos || []).reduce((a, v) => a + (v.likes || 0), 0);
+      const top = channelStats.top_recent_video;
+      const latest = (channelStats.recent_videos || [])[0];
+      return `LIVE YOUTUBE CHANNEL STATS (${channelStats.title} ${channelStats.handle}):
+- Subscribers: ${channelStats.subscribers}
+- Total Views: ${channelStats.total_views}
+- Total Videos: ${channelStats.video_count}
+- Uploaded Today (${channelStats.today_ist}): ${channelStats.uploaded_today_ist} videos
+- Likes across latest ${Math.min(8, (channelStats.recent_videos || []).length)} videos: ${recentLikes}
+- Latest video: "${latest?.title || "N/A"}" (${latest?.views || 0} views, ${latest?.likes || 0} likes)
+- Top recent video: "${top?.title || "N/A"}" (${top?.views || 0} views, ${top?.likes || 0} likes)
+- Updated: ${channelStats.updated_at_ist}`;
+    }
+
+    function setActiveVisual(agentId, mode = "idle", text = "") {
       document.querySelectorAll(".workstation").forEach((el) => {
         const id = el.dataset.agent;
         el.classList.remove("speaking", "thinking", "dimmed");
         if (agentId && agentId !== "none") {
           if (id === agentId) {
             el.classList.add(mode);
-            if (bubbleText) document.getElementById(`bubble-${id}`).textContent = bubbleText;
+            if (text) document.getElementById(`bubble-${id}`).textContent = text;
           } else {
             el.classList.add("dimmed");
           }
@@ -1086,9 +1023,8 @@
 
     function setSubtitle(speaker, text, color = "#22c55e", linkUrl = "", linkLabel = "") {
       const sp = document.getElementById("subSpeaker");
-      sp.textContent = `${speaker}:`;
-      sp.style.color = color;
       const st = document.getElementById("subText");
+      sp.textContent = `${speaker}:`; sp.style.color = color;
       st.textContent = text;
       if (linkUrl) {
         const a = document.createElement("a");
@@ -1096,194 +1032,227 @@
         a.className = "sub-link"; a.textContent = linkLabel || "Open ↗";
         st.appendChild(a);
       }
+      // Mobile spotlight card mirror
+      document.getElementById("msSpeaker").textContent = speaker;
+      document.getElementById("msSpeaker").style.color = color;
+      const msT = document.getElementById("msText");
+      msT.textContent = text;
+      if (linkUrl) {
+        const a2 = document.createElement("a");
+        a2.href = linkUrl; a2.target = "_blank"; a2.rel = "noopener";
+        a2.className = "sub-link"; a2.textContent = linkLabel || "Open ↗";
+        msT.appendChild(a2);
+      }
+      document.getElementById("mobileSpotlight").style.borderColor = color;
     }
 
     function pushLog(speaker, role, text, color = "#22c55e", url = "") {
-      logs.push({
-        speaker, role, text, color, url,
-        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
-      });
+      logs.push({ speaker, role, text, color, url, time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
       saveLogs();
     }
 
-    // Wait for SpeechSynthesis utterance cleanly so team members take turns realistically!
+    function stopAllSpeech() {
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
+    }
+
     function speakAndWait(agentId, text) {
       return new Promise((resolve) => {
-        const clean = text.replace(/[*`#]/g, "").replace(/https?:\/\/\S+/g, "").slice(0, 320);
+        const clean = text.replace(/[*`#]/g, "").replace(/https?:\/\/\S+/g, "").slice(0, 260);
         if (!cfg.autoSpeak || !("speechSynthesis" in window)) {
-          setTimeout(resolve, Math.min(3400, Math.max(1500, clean.length * 26)));
+          setTimeout(resolve, Math.min(2800, Math.max(1200, clean.length * 24)));
           return;
         }
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
           const ag = TEAM[agentId] || TEAM.maya;
-          u.lang = "hi-IN";
+          // en-IN reads Roman Hinglish clearly on almost all Android/iOS/PC browsers!
+          const voices = window.speechSynthesis.getVoices();
+          const enIn = voices.find((v) => v.lang === "en-IN");
+          const hiIn = voices.find((v) => v.lang.startsWith("hi"));
+          u.lang = enIn ? "en-IN" : (hiIn ? "hi-IN" : "en-US");
+          if (enIn) u.voice = enIn;
+          else if (hiIn) u.voice = hiIn;
           u.pitch = ag.pitch;
           u.rate = ag.rate;
-          const voices = window.speechSynthesis.getVoices();
-          const picked = voices.find((v) => v.lang.startsWith("hi")) || voices.find((v) => v.lang === "en-IN");
-          if (picked) u.voice = picked;
-          const safety = setTimeout(resolve, 9000);
+          const safety = setTimeout(resolve, 9500);
           u.onend = () => { clearTimeout(safety); resolve(); };
           u.onerror = () => { clearTimeout(safety); resolve(); };
           window.speechSynthesis.speak(u);
         } catch {
-          setTimeout(resolve, 1800);
+          setTimeout(resolve, 1400);
         }
       });
     }
 
+    // Fetch with strict AbortController timeout so agents NEVER hang on "Thinking..."
+    async function fetchTimeout(url, opts, ms = 10000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function callAI(agentId, userText, extraCtx = "") {
       const ag = TEAM[agentId];
-      const recent = logs.slice(-6).map((m) => `${m.speaker}: ${m.text}`).join("\n");
-      const prompt = `${extraCtx ? extraCtx + "\n\n" : ""}Meeting history:\n${recent}\n\nDirector (User): ${userText}`;
+      const statsCtx = buildStatsContextText();
+      const recent = logs.slice(-4).map((m) => `${m.speaker}: ${m.text}`).join("\n");
+      const fullPrompt = `${statsCtx}\n${extraCtx ? extraCtx + "\n" : ""}\nRecent chat:\n${recent}\n\nUser: ${userText}`;
 
+      // 1. Primary: Gemini Interactions API (gemini-helium — fast 2-4s, clean Hinglish!)
       if (cfg.geminiKey) {
         try {
-          const r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
-            body: JSON.stringify({ model: "gemini-helium", system_instruction: ag.system, input: prompt }),
-          });
+          const r = await fetchTimeout(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
+              body: JSON.stringify({ model: "gemini-helium", system_instruction: ag.system, input: fullPrompt }),
+            },
+            10500
+          );
           if (r.ok) {
             const d = await r.json();
-            if (d.output_text) return d.output_text.trim();
-            const step = (d.steps || []).filter((s) => s.type === "model_output").pop();
-            const txt = (step?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").trim();
-            if (txt) return txt;
+            let txt = d.output_text || "";
+            if (!txt && Array.isArray(d.steps)) {
+              const step = d.steps.filter((s) => s.type === "model_output").pop();
+              txt = (step?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+            }
+            txt = sanitizeReply(txt);
+            if (isCleanHinglish(txt)) return txt;
+          } else {
+            console.warn("Gemini HTTP", r.status, await r.text());
           }
-        } catch {}
+        } catch (err) {
+          console.warn("Gemini timeout/error:", err);
+        }
       }
 
+      // 2. Fallback: OpenRouter (with strict English-script Hinglish guard)
       if (cfg.openrouterKey) {
         try {
-          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.openrouterKey}` },
-            body: JSON.stringify({
-              model: "nvidia/nemotron-3.5-lightning:free",
-              messages: [{ role: "system", content: ag.system }, { role: "user", content: prompt }],
-            }),
-          });
+          const r = await fetchTimeout(
+            "https://openrouter.ai/api/v1/chat/completions",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.openrouterKey}`, "X-Title": "ArthPixel AI Office" },
+              body: JSON.stringify({
+                model: "nvidia/nemotron-3.5-lightning:free",
+                max_tokens: 180,
+                messages: [
+                  { role: "system", content: ag.system },
+                  { role: "user", content: fullPrompt },
+                ],
+              }),
+            },
+            10500
+          );
           if (r.ok) {
             const d = await r.json();
-            const txt = d?.choices?.[0]?.message?.content?.trim();
-            if (txt) return txt;
+            const txt = sanitizeReply(d?.choices?.[0]?.message?.content || "");
+            if (isCleanHinglish(txt)) return txt;
           }
-        } catch {}
+        } catch (err) {
+          console.warn("OpenRouter timeout/error:", err);
+        }
       }
 
-      const fallbacks = {
-        maya: "Boss, settings में Gemini key जोड़ते ही मैं लाइव टॉपिक प्लानिंग और GitHub स्टेटस रिपोर्ट दूँगी! अभी भी आप Autopilot चला सकते हैं।",
-        kavya: "मैं आज के Short के लिए high-contrast thumbnail text तैयार रखती हूँ — जैसे 'FAKE TRAP!' या '1:2 RULE'!",
-        rohan: "मैं 60.00s 3D Remotion Short (Puck/Kore voice + Drive auto-save) रेंडर करने के लिए तैयार हूँ!",
-        arjun: "Nifty और BankNifty के practical chart setups ही सबसे तेज़ grow हो रहे हैं — रोज़ 1 से 3 Shorts बेस्ट रहेंगे!",
+      // Instant clean Hinglish fallback with real numbers (NEVER hangs or outputs garbage!)
+      if (channelStats && agentId === "maya") {
+        return `Boss, abhi channel par ${channelStats.subscribers} subscribers, ${channelStats.total_views} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain!`;
+      }
+      const fb = {
+        maya: "Boss, Settings me valid Gemini API Key check karein — main turant live Hinglish jawab dungi!",
+        kavya: "Dark Navy + Neon Green contrast ke saath bold 2-3 word text jaise 'FAKE TRAP!' best CTR dega!",
+        rohan: "Main 60s 3D Remotion Short render karne ke liye ready hoon — bolo kis topic par banaun?",
+        arjun: "Nifty/BankNifty chart setups mindset quotes se 10x better chalte hain — aaj breakout retest rule try karein!",
       };
-      return fallbacks[agentId] || fallbacks.maya;
+      return fb[agentId] || fb.maya;
     }
 
     async function fetchRuns() {
-      const wsBadge = document.getElementById("wsBadge");
-      const wsText = document.getElementById("wsText");
-      const wsLink = document.getElementById("wsLink");
-      if (!cfg.pat) return [];
+      if (!cfg.pat) { document.getElementById("stRun").textContent = "Add PAT"; return []; }
       try {
-        const r = await fetch(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=8`, {
+        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=6`, {
           headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}` },
-        });
+        }, 8000);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const d = await r.json();
-        lastRuns = d.workflow_runs || [];
+        lastRuns = (await r.json()).workflow_runs || [];
         if (lastRuns.length) {
-          const latest = lastRuns[0];
-          const st = latest.status === "completed" ? (latest.conclusion || "done") : latest.status;
-          wsBadge.textContent = `RUN #${latest.run_number} ${st.toUpperCase()}`;
-          wsText.textContent = `Latest 3D Short Run • ${new Date(latest.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`;
-          wsLink.href = latest.html_url;
-          wsLink.textContent = "Open Run ↗";
+          const l = lastRuns[0];
+          const st = l.status === "completed" ? (l.conclusion || "done") : l.status;
+          document.getElementById("stRun").textContent = `#${l.run_number} ${st}`;
         }
         renderDrawer();
         return lastRuns;
       } catch {
+        document.getElementById("stRun").textContent = "Err";
         return [];
       }
     }
 
     async function dispatchShort(topic) {
-      const actionsUrl = `https://github.com/${cfg.repo}/actions/workflows/${cfg.wf}`;
-      if (!cfg.pat) {
-        return { ok: false, url: actionsUrl, msg: "⚙️ Settings में GitHub PAT (Actions: Read & Write) जोड़ें ताकि मैं बिना GitHub खोले वीडियो स्टार्ट कर सकूँ!" };
-      }
+      const url = `https://github.com/${cfg.repo}/actions/workflows/${cfg.wf}`;
+      if (!cfg.pat) return { ok: false, url, msg: "Settings me GitHub PAT (Actions: Read & Write) add karein!" };
       const voice = document.getElementById("ttsVoiceSelect").value || cfg.voice || "Puck";
-      const r = await fetch(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.wf}/dispatches`, {
+      const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.wf}/dispatches`, {
         method: "POST",
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${cfg.pat}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ref: cfg.branch || "main",
-          inputs: { topic, voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "private" },
-        }),
-      });
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic, voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "private" } }),
+      }, 10000);
       if (r.status === 204 || r.ok) {
         setTimeout(fetchRuns, 3500);
-        document.getElementById("wsBadge").textContent = "RENDERING 3D...";
-        document.getElementById("wsText").textContent = `Triggered: ${topic} (${voice})`;
-        document.getElementById("wsLink").href = actionsUrl;
-        document.getElementById("wsLink").textContent = "Live Run ↗";
-        return { ok: true, url: actionsUrl, msg: `Done Boss! "${topic}" (${voice}) GitHub Actions पर शुरू हो गया — 6-8 मिनट में Google Drive में सेव हो जाएगा!` };
+        document.getElementById("stRun").textContent = "Rendering...";
+        return { ok: true, url, msg: `Done Boss! "${topic}" (${voice}) GitHub Actions par start ho gaya. Auto-upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
       }
-      const err = await r.text();
-      return { ok: false, url: actionsUrl, msg: `GitHub dispatch failed (HTTP ${r.status}): ${err.slice(0, 120)}` };
+      return { ok: false, url, msg: `Trigger failed (HTTP ${r.status}). PAT permission check karein.` };
     }
 
     async function agentSpeakTurn(agentId, text, url = "") {
       const ag = TEAM[agentId];
-      setActiveAgentVisual(agentId, "speaking", text);
-      setSubtitle(ag.name, text, ag.color, url, url ? "Live Run ↗" : "");
+      setActiveVisual(agentId, "speaking", text);
+      setSubtitle(ag.name, text, ag.color, url, url ? "Open Run ↗" : "");
       pushLog(ag.name, ag.id, text, ag.color, url);
       await speakAndWait(agentId, text);
     }
 
-    function pickAutoTopic() {
-      const idx = Math.floor(Date.now() / 86400000) % AUTO_TOPICS.length;
-      return AUTO_TOPICS[idx];
-    }
-
     function detectVideoIntent(txt) {
       const l = txt.toLowerCase();
-      return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "खुद बनाओ", "खुद चुनो", "बना दो", "generate short", "make short", "start render", "trigger"].some((k) => l.includes(k));
+      if (/plan|report|idea|thumb|status|list|stats/.test(l) && !/short|video|वीडियो|reel/.test(l)) return false;
+      return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao", "reel banao", "khud banao", "खुद बनाओ", "generate short", "make short", "start render", "new short"].some((k) => l.includes(k));
     }
 
-    // Autonomous Full-Team Meeting Sequence (Zero manual GitHub work!)
+    function detectStatsIntent(txt) {
+      const l = txt.toLowerCase();
+      return ["status", "स्टेटस", "stats", "views", "likes", "subscriber", "subs", "kitne upload", "कितने अपलोड", "channel", "aaj ka", "report"].some((k) => l.includes(k));
+    }
+
+    function smartRouteAgents(text) {
+      if (targetMode !== "meeting") return [targetMode];
+      const l = text.toLowerCase();
+      if (/team|sab|meeting|plan|brainstorm|discuss|khud|auto/.test(l)) return ["maya", "arjun", "kavya", "rohan"];
+      if (/thumb|design|color|title|hook|layout/.test(l)) return ["kavya"];
+      if (/edit|render|video|voice|script|remotion|puck|kore/.test(l)) return ["rohan"];
+      if (/trend|competitor|grow|1000|1k|idea|topic|nifty|banknifty/.test(l)) return ["arjun"];
+      return ["maya"]; // Fast 1-agent answer for status/general queries!
+    }
+
     async function runAutonomousLaunch(explicitTopic = "") {
       if (busy) return;
       busy = true;
       try {
-        const chosenTopic = explicitTopic || pickAutoTopic();
-        pushLog("You (Director)", "user", explicitTopic ? `Launch Short: ${explicitTopic}` : "Team, आज का 60s 3D Short खुद चुनो और बनाओ!");
-
-        setActiveAgentVisual("arjun", "thinking");
-        const arjunLine = `मैंने डेटा देखकर आज का सबसे स्ट्रॉन्ग टॉपिक चुना है: "${chosenTopic}" — Indian traders इसे अभी सबसे ज़्यादा सर्च कर रहे हैं!`;
-        await agentSpeakTurn("arjun", arjunLine);
-
-        setActiveAgentVisual("kavya", "thinking");
-        const kavyaLine = `परफेक्ट! इसके लिए बोल्ड Dark Navy + Neon Green थंबनेल और हाई-CTR हुक लॉक कर दिया है।`;
-        await agentSpeakTurn("kavya", kavyaLine);
-
-        setActiveAgentVisual("maya", "thinking");
-        const mayaLine = `Category 27 (Education), कमेंट-सवाल CTA, और ${cfg.privacy.toUpperCase()} स्लॉट अप्रूव्ड है। Rohan, तुम तुरंत रेंडर स्टार्ट करो!`;
-        await agentSpeakTurn("maya", mayaLine);
-
-        setActiveAgentVisual("rohan", "thinking");
-        const res = await dispatchShort(chosenTopic);
+        const chosen = explicitTopic || AUTO_TOPICS[Math.floor(Date.now() / 86400000) % AUTO_TOPICS.length];
+        pushLog("You", "user", explicitTopic ? `Launch Short: ${explicitTopic}` : "Aaj ka 3D Short khud chuno aur banao!");
+        await agentSpeakTurn("arjun", `Aaj ke liye best topic locked hai: "${chosen}"!`);
+        await agentSpeakTurn("kavya", `Iske liye Dark Navy + Neon Green high-CTR thumbnail hook ready hai!`);
+        const res = await dispatchShort(chosen);
         await agentSpeakTurn("rohan", res.msg, res.url);
-        toast(res.ok ? "🚀 Autonomous Short Triggered!" : "Check Settings → GitHub PAT");
+        toast(res.ok ? "🚀 3D Short Rendering Started!" : "Check GitHub PAT in Settings");
       } finally {
-        setActiveAgentVisual("none");
+        setActiveVisual("none");
         busy = false;
       }
     }
@@ -1293,133 +1262,84 @@
       const inp = document.getElementById("msgInput");
       const text = (customText || inp.value).trim();
       if (!text) return;
-      if (text === "AUTO_LAUNCH") { await runAutonomousLaunch(""); return; }
       inp.value = "";
+      stopAllSpeech();
+      if (recognition && listening) { try { recognition.stop(); } catch {} }
 
-      const wantsVideo = detectVideoIntent(text);
-      if (wantsVideo && cfg.autopilot && (targetMode === "meeting" || targetMode === "rohan" || targetMode === "maya")) {
+      if (text === "AUTO_LAUNCH") {
+        await runAutonomousLaunch("");
+        if (liveCallMode) setTimeout(startListeningSafe, 350);
+        return;
+      }
+
+      if (detectVideoIntent(text) && cfg.autopilot) {
         const cleaned = text
-          .replace(/(पर|pe|on|about)?\s*(एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो)\s*(बनाओ|बना दो|जनरेट करो|generate|create|make|render).*/i, "")
-          .replace(/(team|खुद चुनो|और बनाओ|आज का)/gi, "")
+          .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|generate|create|make|render).*/i, "")
           .trim();
         await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "");
+        if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;
       }
 
       busy = true;
-      pushLog("You (Director)", "user", text);
+      pushLog("You", "user", text);
       try {
-        const wantsRuns = /स्टेटस|status|run|रन|actions/i.test(text);
-        let extraCtx = "";
-        if (wantsRuns) {
-          const runs = await fetchRuns();
-          extraCtx = runs.length
-            ? "Recent GitHub Actions runs: " + runs.slice(0, 4).map((r) => `#${r.run_number} ${r.status}/${r.conclusion || "running"}`).join(", ")
-            : "No runs found or PAT missing.";
+        // Instant 0.1s REAL answer for Channel Status questions!
+        if (detectStatsIntent(text)) {
+          setActiveVisual("maya", "thinking");
+          await Promise.allSettled([loadChannelStats(), fetchRuns()]);
+          const runsNote = lastRuns.length
+            ? ` Latest Cloud Run #${lastRuns[0].run_number}: ${lastRuns[0].status === "completed" ? lastRuns[0].conclusion : lastRuns[0].status}.`
+            : "";
+          if (channelStats) {
+            const top = channelStats.top_recent_video;
+            const latest = (channelStats.recent_videos || [])[0];
+            const recentLikes = (channelStats.recent_videos || []).reduce((a, v) => a + (v.likes || 0), 0);
+            const latestNote = latest ? ` Latest video "${latest.title.slice(0, 42)}" par ${latest.views || 0} views aur ${latest.likes || 0} likes hain.` : "";
+            const topNote = top ? ` Top recent video: ${top.views || 0} views (${top.likes || 0} likes).` : "";
+            const ans = `Boss, ${channelStats.title} par abhi ${channelStats.subscribers} subscribers, ${channelStats.total_views.toLocaleString("en-IN")} total views, ${channelStats.video_count} videos aur aaj ${channelStats.uploaded_today_ist} upload hue hain! Recent ${Math.min(8, (channelStats.recent_videos || []).length)} videos par total ${recentLikes} likes hain.${latestNote}${topNote}${runsNote}`;
+            await agentSpeakTurn("maya", ans, lastRuns[0]?.html_url || "");
+            return;
+          }
         }
 
-        const roster = targetMode === "meeting" ? ["maya", "arjun", "kavya", "rohan"] : [targetMode];
-        for (const id of roster) {
-          setActiveAgentVisual(id, "thinking");
-          setSubtitle(TEAM[id].name, "सोच रहे हैं...", TEAM[id].color);
-          const reply = await callAI(id, text, extraCtx);
+        const roster = smartRouteAgents(text);
+        roster.forEach((id) => setActiveVisual(id, "thinking"));
+        setSubtitle("TEAM", "Soch rahe hain...", "#38bdf8");
+
+        // Fetch ALL targeted replies in PARALLEL (4x FASTER!)
+        const results = await Promise.allSettled(
+          roster.map((id) => callAI(id, text, lastRuns.length ? `Latest cloud run: #${lastRuns[0].run_number} ${lastRuns[0].conclusion || lastRuns[0].status}` : ""))
+        );
+        for (let i = 0; i < roster.length; i++) {
+          const id = roster[i];
+          const reply = results[i].status === "fulfilled" ? results[i].value : "Abhi network slow hai, dobara boliye!";
           await agentSpeakTurn(id, reply);
         }
       } finally {
-        setActiveAgentVisual("none");
+        setActiveVisual("none");
         busy = false;
-      }
-    }
-
-    function renderDrawer() {
-      const body = document.getElementById("drawerBody");
-      if (drawerTab === "chat") {
-        if (!logs.length) {
-          body.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">मीटिंग अभी शुरू नहीं हुई। किसी कर्मचारी पर क्लिक करें या माइक दबाकर बोलें!</div>`;
-          return;
-        }
-        body.innerHTML = logs.slice().reverse().map((m) => `
-          <div class="t-msg ${m.role === "user" ? "user" : ""}">
-            <div class="t-head" style="color:${m.color || "#22c55e"}"><span>${m.speaker}</span><span>${m.time || ""}</span></div>
-            <div>${m.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
-            ${m.url ? `<div style="margin-top:5px;"><a href="${m.url}" target="_blank" rel="noopener">Open GitHub Run ↗</a></div>` : ""}
-          </div>`).join("");
-      } else {
-        if (!cfg.pat) {
-          body.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">⚙️ Settings में GitHub PAT जोड़कर लाइव Actions रन देखें।</div>`;
-          return;
-        }
-        if (!lastRuns.length) {
-          body.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">कोई run नहीं मिला — Autopilot बटन दबाकर पहला Short चलाएँ!</div>`;
-          return;
-        }
-        body.innerHTML = lastRuns.map((r) => {
-          const st = r.status === "completed" ? (r.conclusion || "done") : r.status;
-          const cls = st === "success" ? "ok" : (st === "failure" || st === "cancelled") ? "err" : "warn";
-          const dt = new Date(r.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-          return `<a class="run-card" href="${r.html_url}" target="_blank" rel="noopener">
-            <span><b>#${r.run_number}</b> • ${dt}</span>
-            <span class="run-pill ${cls}">${st}</span>
-          </a>`;
-        }).join("");
-      }
-    }
-
-    let liveCallMode = false;
-    let liveTranscriptFinal = "";
-
-    function stopAllSpeech() {
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
+        if (liveCallMode) setTimeout(startListeningSafe, 380);
       }
     }
 
     function startListeningSafe() {
       if (!recognition || listening || busy) return;
       try {
-        liveTranscriptFinal = "";
+        liveFinalText = "";
         recognition.start();
       } catch {}
-    }
-
-    function setLiveCallState(on) {
-      liveCallMode = on;
-      const btn = document.getElementById("liveCallBtn");
-      btn.classList.toggle("on", on);
-      btn.innerHTML = on
-        ? `🔴 <span class="hide-sm">End LIVE</span>`
-        : `📞 <span class="hide-sm">LIVE Call</span>`;
-
-      if (on) {
-        if (!recognition) {
-          toast("LIVE Voice Chrome/Edge में चलता है — आप Text से जारी रख सकते हैं!");
-          setLiveCallState(false);
-          return;
-        }
-        cfg.autoSpeak = true;
-        saveCfg();
-        setSubtitle("LIVE CALL ACTIVE", "बोलिए हिंदी/Hinglish में — जैसे ही रुकेंगे, टीम खुद जवाब देगी! (Text भी चालू है)", "#ef4444");
-        toast("📞 LIVE Call शुरू! आराम से बोलिए...");
-        startListeningSafe();
-      } else {
-        stopAllSpeech();
-        if (recognition && listening) {
-          try { recognition.stop(); } catch {}
-        }
-        setSubtitle("HYBRID MODE", "📞 LIVE Call या 💬 Text — दोनों तरीके चालू हैं!", "#22c55e");
-        toast("LIVE Call बंद — Text मोड चालू है।");
-      }
     }
 
     function initSpeech() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const mic = document.getElementById("micBtn");
       if (!SR) {
-        mic.onclick = () => toast("Voice input Chrome या Edge में चलता है — Text हमेशा काम करेगा!");
+        mic.onclick = () => toast("Chrome ya Edge me voice chalta hai — Text hamesha ON hai!");
         return;
       }
       recognition = new SR();
-      recognition.lang = "hi-IN";
+      recognition.lang = "en-IN"; // en-IN handles Hinglish way cleaner on Chrome/Android than pure Devanagari!
       recognition.interimResults = true;
       recognition.continuous = false;
 
@@ -1427,139 +1347,143 @@
         listening = true;
         mic.classList.add("listening");
         mic.textContent = "⏹";
-        if (liveCallMode) {
-          setSubtitle("🎙️ LISTENING...", "मैं सुन रहा हूँ — अपना सवाल या आदेश बोलिए...", "#ef4444");
-        }
+        document.getElementById("msState").textContent = "Listening...";
       };
-
       recognition.onresult = (e) => {
-        let interim = "";
-        let finalText = "";
+        let interim = "", fin = "";
         for (let i = 0; i < e.results.length; i++) {
-          const piece = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalText += piece;
-          else interim += piece;
+          const p = e.results[i][0].transcript;
+          if (e.results[i].isFinal) fin += p;
+          else interim += p;
         }
-        const combined = (finalText || interim).trim();
+        const combined = (fin || interim).trim();
         document.getElementById("msgInput").value = combined;
-        if (finalText.trim()) liveTranscriptFinal = finalText.trim();
+        if (fin.trim()) liveFinalText = fin.trim();
       };
-
       recognition.onend = () => {
         listening = false;
         mic.classList.remove("listening");
         mic.textContent = "🎤";
-        // In LIVE Call mode: auto-send sentence as soon as user pauses speaking!
+        document.getElementById("msState").textContent = "Ready";
         if (liveCallMode && !busy) {
-          const pending = (liveTranscriptFinal || document.getElementById("msgInput").value).trim();
-          liveTranscriptFinal = "";
-          if (pending.length >= 2) {
-            handleSend(pending);
-          } else {
-            setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 350);
-          }
+          const pending = (liveFinalText || document.getElementById("msgInput").value).trim();
+          liveFinalText = "";
+          if (pending.length >= 2) handleSend(pending);
+          else setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 500);
         }
       };
-
       recognition.onerror = (e) => {
         if (e.error === "no-speech" && liveCallMode && !busy) {
-          setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 450);
+          setTimeout(startListeningSafe, 600);
           return;
         }
-        if (e.error !== "aborted") toast(`Mic: ${e.error}`);
+        if (e.error === "not-allowed") {
+          toast("Mic permission allow karein — tabhi direct LIVE chalega!");
+          liveCallMode = false; cfg.liveCall = false; saveCfg();
+        }
       };
 
       mic.onclick = () => {
-        // Barge-in: interrupt AI speaking immediately if user taps mic!
         stopAllSpeech();
-        if (listening) {
-          try { recognition.stop(); } catch {}
-        } else {
-          startListeningSafe();
-          toast("🎙️ बोलिए हिंदी / Hinglish में...");
-        }
+        if (listening) { try { recognition.stop(); } catch {} }
+        else startListeningSafe();
       };
     }
 
-    // Wrap handleSend cleanly so after AI finishes speaking in LIVE Call mode, mic auto-reopens!
-    const _origHandleSend = handleSend;
-    handleSend = async function(customText = "") {
-      stopAllSpeech();
-      if (recognition && listening) {
-        try { recognition.stop(); } catch {}
+    function renderDrawer() {
+      const body = document.getElementById("drawerBody");
+      if (drawerTab === "chat") {
+        body.innerHTML = logs.length
+          ? logs.slice().reverse().map((m) => `
+              <div class="t-msg ${m.role === "user" ? "user" : ""}">
+                <div class="t-head" style="color:${m.color || "#22c55e"}"><span>${m.speaker}</span><span>${m.time || ""}</span></div>
+                <div>${(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+                ${m.url ? `<div style="margin-top:4px;"><a href="${m.url}" target="_blank" rel="noopener">Open Run ↗</a></div>` : ""}
+              </div>`).join("")
+          : `<div style="font-size:12.5px;color:var(--muted);">Abhi koi conversation nahi hui.</div>`;
+      } else {
+        body.innerHTML = lastRuns.length
+          ? lastRuns.map((r) => {
+              const st = r.status === "completed" ? (r.conclusion || "done") : r.status;
+              const cls = st === "success" ? "ok" : (st === "failure" || st === "cancelled") ? "err" : "warn";
+              const dt = new Date(r.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+              return `<a class="run-card" href="${r.html_url}" target="_blank" rel="noopener"><span><b>#${r.run_number}</b> • ${dt}</span><span class="run-pill ${cls}">${st}</span></a>`;
+            }).join("")
+          : `<div style="font-size:12.5px;color:var(--muted);">Settings me GitHub PAT check karein.</div>`;
       }
-      await _origHandleSend(customText);
-      if (liveCallMode) {
-        setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 320);
-      }
-    };
+    }
 
     function setTargetMode(mode) {
       targetMode = mode;
       document.querySelectorAll(".mode-pill").forEach((b) => b.classList.toggle("active", b.dataset.target === mode));
       document.querySelectorAll(".workstation").forEach((w) => w.classList.toggle("selected", w.dataset.agent === mode));
-      if (mode === "meeting") {
-        setSubtitle("ALL-TEAM MEETING", "चारों कर्मचारी एक साथ जुड़े हैं — बोलिए या टाइप करें!", "#a855f7");
-      } else {
-        const ag = TEAM[mode];
-        setSubtitle(ag.name.toUpperCase(), `${ag.role} से 1-on-1 बातचीत चालू है`, ag.color);
-      }
+      if (mode === "meeting") setSubtitle("ALL-TEAM", "Direct LIVE & Text चालू — kuch bhi puchiye!", "#a855f7");
+      else setSubtitle(TEAM[mode].name.toUpperCase(), `${TEAM[mode].role} se 1-on-1 baat chalu hai`, TEAM[mode].color);
     }
 
-    // Wire UI Events
-    document.getElementById("liveCallBtn").onclick = () => setLiveCallState(!liveCallMode);
+    // Direct-talk auto-unlock on FIRST user interaction anywhere on screen (browser security requirement)
+    function unlockDirectLive() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      if (liveCallMode && recognition && !listening && !busy) {
+        startListeningSafe();
+        toast("🎙️ LIVE Mic Active — Seedha boliye!");
+      }
+    }
+    document.addEventListener("pointerdown", unlockDirectLive, { once: true });
+
+    // Events
+    document.getElementById("liveCallBtn").onclick = (e) => {
+      e.stopPropagation();
+      liveCallMode = !liveCallMode; cfg.liveCall = liveCallMode; saveCfg();
+      if (liveCallMode) { cfg.autoSpeak = true; saveCfg(); startListeningSafe(); toast("🔴 Direct LIVE ON — Boliye!"); }
+      else { stopAllSpeech(); if (recognition && listening) { try { recognition.stop(); } catch {} } toast("Text mode active."); }
+    };
     document.querySelectorAll(".workstation").forEach((w) => w.onclick = () => setTargetMode(w.dataset.agent));
     document.querySelectorAll(".mode-pill").forEach((b) => b.onclick = () => setTargetMode(b.dataset.target));
     document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => handleSend(c.dataset.cmd));
     document.getElementById("sendBtn").onclick = () => handleSend();
     document.getElementById("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
-    document.getElementById("ttsVoiceSelect").onchange = (e) => { cfg.voice = e.target.value; saveCfg(); };
-    document.getElementById("autoModeBtn").onclick = () => { cfg.autopilot = !cfg.autopilot; saveCfg(); toast(cfg.autopilot ? "🤖 Autopilot ON — टीम खुद निर्णय लेगी!" : "Autopilot OFF"); };
-    document.getElementById("autoSpeakBtn").onclick = () => { cfg.autoSpeak = !cfg.autoSpeak; saveCfg(); toast(cfg.autoSpeak ? "🔊 Voice Replies ON" : "🔇 Voice Replies OFF"); };
+    document.getElementById("refreshStatsBtn").onclick = async () => { await loadChannelStats(); await fetchRuns(); toast("🔄 Live Stats Updated!"); };
+    document.getElementById("autoModeBtn").onclick = () => { cfg.autopilot = !cfg.autopilot; saveCfg(); toast(`Autopilot ${cfg.autopilot ? "ON" : "OFF"}`); };
+    document.getElementById("autoSpeakBtn").onclick = () => { cfg.autoSpeak = !cfg.autoSpeak; saveCfg(); toast(`Voice ${cfg.autoSpeak ? "ON" : "OFF"}`); };
     document.getElementById("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-
-    // Drawer
+    document.getElementById("ttsVoiceSelect").onchange = (e) => { cfg.voice = e.target.value; saveCfg(); };
     document.getElementById("drawerBtn").onclick = () => { document.getElementById("drawer").classList.add("open"); fetchRuns(); renderDrawer(); };
     document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer").classList.remove("open");
-    document.querySelectorAll(".d-tab").forEach((t) => t.onclick = () => {
-      drawerTab = t.dataset.tab;
-      document.querySelectorAll(".d-tab").forEach((x) => x.classList.toggle("active", x === t));
-      renderDrawer();
-    });
-    document.getElementById("exportBtn").onclick = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" }));
-      a.download = `arthpixel-meeting-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    };
-    document.getElementById("clearBtn").onclick = () => { if (confirm("Meeting transcript साफ़ करें?")) { logs = []; saveLogs(); } };
+    document.querySelectorAll(".d-tab").forEach((t) => t.onclick = () => { drawerTab = t.dataset.tab; document.querySelectorAll(".d-tab").forEach((x) => x.classList.toggle("active", x === t)); renderDrawer(); });
+    document.getElementById("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" })); a.download = "arthpixel-office-logs.json"; a.click(); };
+    document.getElementById("clearBtn").onclick = () => { if (confirm("Logs clear karein?")) { logs = []; saveLogs(); } };
 
     // Settings
     function openSettings() {
       document.getElementById("cfgGemini").value = cfg.geminiKey || "";
+      document.getElementById("cfgYtKey").value = cfg.ytKey || "";
       document.getElementById("cfgOpenRouter").value = cfg.openrouterKey || "";
       document.getElementById("cfgPat").value = cfg.pat || "";
-      document.getElementById("cfgRepo").value = cfg.repo || "GTA778g/arthpixel-youtube-6agents-pro";
-      document.getElementById("cfgWf").value = cfg.wf || "generate_video.yml";
-      document.getElementById("cfgPrivacy").value = cfg.privacy || "private";
+      document.getElementById("cfgRepo").value = cfg.repo;
+      document.getElementById("cfgChannelId").value = cfg.channelId;
+      document.getElementById("cfgPrivacy").value = cfg.privacy;
       document.getElementById("cfgPublish").checked = !!cfg.publish;
       document.getElementById("settingsModal").classList.add("open");
     }
     document.getElementById("settingsBtn").onclick = openSettings;
     document.getElementById("closeSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
     document.getElementById("cancelSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
-    document.getElementById("saveSettingsBtn").onclick = () => {
+    document.getElementById("saveSettingsBtn").onclick = async () => {
       cfg.geminiKey = document.getElementById("cfgGemini").value.trim();
+      cfg.ytKey = document.getElementById("cfgYtKey").value.trim();
       cfg.openrouterKey = document.getElementById("cfgOpenRouter").value.trim();
       cfg.pat = document.getElementById("cfgPat").value.trim();
       cfg.repo = document.getElementById("cfgRepo").value.trim() || "GTA778g/arthpixel-youtube-6agents-pro";
-      cfg.wf = document.getElementById("cfgWf").value.trim() || "generate_video.yml";
+      cfg.channelId = document.getElementById("cfgChannelId").value.trim() || "UCKZrHV4usZpwt4RNFSgBLBw";
       cfg.privacy = document.getElementById("cfgPrivacy").value;
       cfg.publish = document.getElementById("cfgPublish").checked;
       saveCfg();
       document.getElementById("settingsModal").classList.remove("open");
-      fetchRuns();
-      toast("✅ Office Authority Saved Locally!");
+      await loadChannelStats();
+      await fetchRuns();
+      toast("✅ Saved & Live Data Loaded!");
     };
 
     // Boot
@@ -1568,6 +1492,7 @@
     refreshHud();
     initSpeech();
     renderDrawer();
+    loadChannelStats();
     fetchRuns();
   </script>
 </body>

@@ -527,7 +527,7 @@
         <div class="brand-mark">AP</div>
         <div class="brand-text">
           <h1>ArthPixel AI Office</h1>
-          <p><span class="live-dot"></span> <span id="hudStatusText">Live Channel Stats + Auto 9AM IST</span></p>
+          <p><span class="live-dot"></span> <span id="hudStatusText">Live Channel Stats + Auto 3x Daily IST</span></p>
         </div>
       </div>
 
@@ -807,7 +807,7 @@
       <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
           <input type="checkbox" id="cfgPublish" checked />
-          Auto-upload to YouTube (9:00 AM IST + Office)
+          Auto-upload to YouTube (3x Daily: 12:30 / 5:30 / 8:30 PM IST)
         </label>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
@@ -867,7 +867,7 @@
       repo: "GTA778g/arthpixel-youtube-6agents-pro",
       wf: "generate_video.yml",
       branch: "main",
-      privacy: oldV2.privacy || "private",
+      privacy: oldV2.privacy || "public",
       publish: true, // Matches GitHub Variable PUBLISH_TO_YOUTUBE=true
       voice: oldV2.voice || "Puck",
       autoSpeak: true,
@@ -912,7 +912,7 @@
       document.getElementById("autoSpeakBtn").classList.toggle("active", cfg.autoSpeak);
       const ready = !!(cfg.geminiKey || cfg.openrouterKey);
       document.getElementById("hudStatusText").textContent = ready
-        ? `Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • Daily 9AM IST`
+        ? `Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • 3x Daily IST`
         : "⚙️ Settings me Gemini Key jodein";
     }
 
@@ -1210,7 +1210,7 @@
       const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.wf}/dispatches`, {
         method: "POST",
         headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic, voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "private" } }),
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic, voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
       }, 10000);
       if (r.status === 204 || r.ok) {
         setTimeout(fetchRuns, 3500);

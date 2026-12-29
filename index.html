@@ -112,6 +112,22 @@
     }
     .pill-btn:hover { border-color: var(--green); transform: translateY(-1px); }
     .pill-btn.active { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: var(--green); }
+    .pill-btn.live-call {
+      background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(249,115,22,0.18));
+      border-color: rgba(239,68,68,0.65);
+      color: #fca5a5;
+    }
+    [data-theme="light"] .pill-btn.live-call { color: #b91c1c; }
+    .pill-btn.live-call.on {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border-color: #f87171;
+      animation: liveCallPulse 1.3s infinite;
+    }
+    @keyframes liveCallPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
     .pill-btn.auto-on { background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(34,197,94,0.22)); border-color: #a855f7; color: #e9d5ff; }
     [data-theme="light"] .pill-btn.auto-on { color: #6b21a8; }
 
@@ -646,6 +662,7 @@
       </div>
 
       <div class="hud-controls">
+        <button class="pill-btn live-call" id="liveCallBtn" title="Hands-Free LIVE Voice Call + Text Hybrid Mode">📞 <span class="hide-sm">LIVE Call</span></button>
         <button class="pill-btn auto-on" id="autoModeBtn" title="When ON, team decides topics & dispatches GitHub Actions automatically">🤖 <span class="hide-sm">Autopilot:</span> <b id="autoStateLabel">ON</b></button>
         <button class="pill-btn" id="autoSpeakBtn" title="Auto-Speak Replies">🔊 <span class="hide-sm">Voice</span></button>
         <button class="pill-btn" id="drawerBtn">📋 <span class="hide-sm">Transcript & Runs</span></button>
@@ -1348,29 +1365,134 @@
       }
     }
 
+    let liveCallMode = false;
+    let liveTranscriptFinal = "";
+
+    function stopAllSpeech() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+
+    function startListeningSafe() {
+      if (!recognition || listening || busy) return;
+      try {
+        liveTranscriptFinal = "";
+        recognition.start();
+      } catch {}
+    }
+
+    function setLiveCallState(on) {
+      liveCallMode = on;
+      const btn = document.getElementById("liveCallBtn");
+      btn.classList.toggle("on", on);
+      btn.innerHTML = on
+        ? `🔴 <span class="hide-sm">End LIVE</span>`
+        : `📞 <span class="hide-sm">LIVE Call</span>`;
+
+      if (on) {
+        if (!recognition) {
+          toast("LIVE Voice Chrome/Edge में चलता है — आप Text से जारी रख सकते हैं!");
+          setLiveCallState(false);
+          return;
+        }
+        cfg.autoSpeak = true;
+        saveCfg();
+        setSubtitle("LIVE CALL ACTIVE", "बोलिए हिंदी/Hinglish में — जैसे ही रुकेंगे, टीम खुद जवाब देगी! (Text भी चालू है)", "#ef4444");
+        toast("📞 LIVE Call शुरू! आराम से बोलिए...");
+        startListeningSafe();
+      } else {
+        stopAllSpeech();
+        if (recognition && listening) {
+          try { recognition.stop(); } catch {}
+        }
+        setSubtitle("HYBRID MODE", "📞 LIVE Call या 💬 Text — दोनों तरीके चालू हैं!", "#22c55e");
+        toast("LIVE Call बंद — Text मोड चालू है।");
+      }
+    }
+
     function initSpeech() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const mic = document.getElementById("micBtn");
       if (!SR) {
-        mic.onclick = () => toast("Voice input Chrome या Edge में चलता है।");
+        mic.onclick = () => toast("Voice input Chrome या Edge में चलता है — Text हमेशा काम करेगा!");
         return;
       }
       recognition = new SR();
       recognition.lang = "hi-IN";
       recognition.interimResults = true;
-      recognition.onstart = () => { listening = true; mic.classList.add("listening"); mic.textContent = "⏹"; };
-      recognition.onend = () => { listening = false; mic.classList.remove("listening"); mic.textContent = "🎤"; };
-      recognition.onresult = (e) => {
-        let txt = "";
-        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-        document.getElementById("msgInput").value = txt;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        listening = true;
+        mic.classList.add("listening");
+        mic.textContent = "⏹";
+        if (liveCallMode) {
+          setSubtitle("🎙️ LISTENING...", "मैं सुन रहा हूँ — अपना सवाल या आदेश बोलिए...", "#ef4444");
+        }
       };
-      recognition.onerror = (e) => toast(`Mic: ${e.error}`);
+
+      recognition.onresult = (e) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += piece;
+          else interim += piece;
+        }
+        const combined = (finalText || interim).trim();
+        document.getElementById("msgInput").value = combined;
+        if (finalText.trim()) liveTranscriptFinal = finalText.trim();
+      };
+
+      recognition.onend = () => {
+        listening = false;
+        mic.classList.remove("listening");
+        mic.textContent = "🎤";
+        // In LIVE Call mode: auto-send sentence as soon as user pauses speaking!
+        if (liveCallMode && !busy) {
+          const pending = (liveTranscriptFinal || document.getElementById("msgInput").value).trim();
+          liveTranscriptFinal = "";
+          if (pending.length >= 2) {
+            handleSend(pending);
+          } else {
+            setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 350);
+          }
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "no-speech" && liveCallMode && !busy) {
+          setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 450);
+          return;
+        }
+        if (e.error !== "aborted") toast(`Mic: ${e.error}`);
+      };
+
       mic.onclick = () => {
-        if (listening) recognition.stop();
-        else { try { recognition.start(); toast("🎙️ बोलिए हिंदी / Hinglish में..."); } catch { recognition.stop(); } }
+        // Barge-in: interrupt AI speaking immediately if user taps mic!
+        stopAllSpeech();
+        if (listening) {
+          try { recognition.stop(); } catch {}
+        } else {
+          startListeningSafe();
+          toast("🎙️ बोलिए हिंदी / Hinglish में...");
+        }
       };
     }
+
+    // Wrap handleSend cleanly so after AI finishes speaking in LIVE Call mode, mic auto-reopens!
+    const _origHandleSend = handleSend;
+    handleSend = async function(customText = "") {
+      stopAllSpeech();
+      if (recognition && listening) {
+        try { recognition.stop(); } catch {}
+      }
+      await _origHandleSend(customText);
+      if (liveCallMode) {
+        setTimeout(() => { if (liveCallMode && !busy) startListeningSafe(); }, 320);
+      }
+    };
 
     function setTargetMode(mode) {
       targetMode = mode;
@@ -1385,6 +1507,7 @@
     }
 
     // Wire UI Events
+    document.getElementById("liveCallBtn").onclick = () => setLiveCallState(!liveCallMode);
     document.querySelectorAll(".workstation").forEach((w) => w.onclick = () => setTargetMode(w.dataset.agent));
     document.querySelectorAll(".mode-pill").forEach((b) => b.onclick = () => setTargetMode(b.dataset.target));
     document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => handleSend(c.dataset.cmd));

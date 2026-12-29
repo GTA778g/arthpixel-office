@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArthPixel Virtual AI Office — Live Team Meeting Room</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2322c55e'/><text x='32' y='43' font-family='Arial' font-weight='900' font-size='28' text-anchor='middle' fill='%2305101e'>AP</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -173,20 +174,20 @@
     /* Wall Big Command Screen (Live Pipeline Ticker) */
     .wall-screen {
       position: absolute;
-      top: 14px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(560px, 86vw);
+      width: min(700px, 90vw);
       padding: 9px 18px;
       border-radius: 14px;
-      background: rgba(6, 13, 27, 0.88);
+      background: rgba(6, 13, 27, 0.92);
       border: 1.5px solid rgba(34, 197, 94, 0.45);
       box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 0 28px rgba(34, 197, 94, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      z-index: 5;
+      z-index: 20;
       color: #f8fafc;
     }
     .ws-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -936,17 +937,15 @@
         <input type="password" id="cfgPat" placeholder="github_pat_... (Actions: Read & Write)" />
         <small>Fine-grained token में <b>arthpixel-youtube-6agents-pro</b> पर <b>Actions: Read and write</b> दें — इसके बाद आपको GitHub खोलने की ज़रूरत नहीं पड़ेगी!</small>
       </div>
+      <div class="field">
+        <label>Runner Repo (owner/repo)</label>
+        <input type="text" id="cfgRepo" value="GTA778g/arthpixel-youtube-6agents-pro" />
+      </div>
       <div class="row2">
-        <div class="field">
-          <label>Runner Repo</label>
-          <input type="text" id="cfgRepo" value="GTA778g/arthpixel-youtube-6agents-pro" />
-        </div>
         <div class="field">
           <label>Workflow File</label>
           <input type="text" id="cfgWf" value="generate_video.yml" />
         </div>
-      </div>
-      <div class="row2">
         <div class="field">
           <label>Default Privacy</label>
           <select id="cfgPrivacy">
@@ -955,13 +954,13 @@
             <option value="public">🌍 Public (Direct Live)</option>
           </select>
         </div>
-        <div class="field" style="justify-content:center;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
-            <input type="checkbox" id="cfgPublish" />
-            Auto-upload to YouTube
-          </label>
-          <small>Off = Save in Drive & GitHub Artifact</small>
-        </div>
+      </div>
+      <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="cfgPublish" />
+          Auto-upload to YouTube
+        </label>
+        <small>(Off = Save in Drive & GitHub Artifact)</small>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
         <button class="btn-ghost" id="cancelSettingsBtn">Cancel</button>

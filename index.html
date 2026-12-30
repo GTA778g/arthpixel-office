@@ -1282,12 +1282,17 @@
       const cleaned = (text || "")
         .replace(/[*`#_]/g, "")
         .replace(/https?:\/\/\S+/g, "")
-        .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️]/g, "")
+        .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️🤖]/g, "")
         .replace(/\s+/g, " ")
         .trim();
-      if (cleaned.length <= 280) return cleaned;
-      return cleaned.slice(0, 275).replace(/\s+\S*$/, "") + ".";
+      if (cleaned.length <= 220) return cleaned;
+      return cleaned.slice(0, 215).replace(/\s+\S*$/, "") + ".";
     }
+
+    // Unlock Web Audio immediately on any user touch/click/key so playback never stalls
+    ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+      document.addEventListener(evt, () => ensureAudioCtx(), { passive: true, once: false });
+    });
 
     async function fetchGeminiTtsWav(voice, spokenText) {
       if (!cfg.geminiKey || !spokenText) return { b64: "", err: "No Gemini key" };
@@ -1295,7 +1300,7 @@
       if (ttsAudioCache.has(cacheKey)) return { b64: ttsAudioCache.get(cacheKey), err: "" };
 
       let lastErr = "";
-      // Up to 2 tries (handles transient 429/503 bursts cleanly!)
+      // Up to 2 tries with fast retry on transient 429/503 bursts
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const r = await fetchTimeout(
@@ -1310,7 +1315,7 @@
                 generation_config: { speech_config: [{ voice }] },
               }),
             },
-            15000
+            9500
           );
           if (r.ok) {
             const d = await r.json();
@@ -1339,7 +1344,7 @@
         } catch (err) {
           lastErr = err.name === "AbortError" ? "timeout" : "net err";
         }
-        if (attempt === 0) await new Promise((r) => setTimeout(r, 1400));
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 500));
       }
       return { b64: "", err: lastErr };
     }
@@ -1352,20 +1357,47 @@
       return bytes.buffer;
     }
 
-    async function playWavBase64(b64) {
+    async function prepareSpeech(agentId, text) {
+      const clean = cleanForVoice(text);
+      if (!clean || !cfg.autoSpeak) {
+        return { mode: "silent", clean, audioBuf: null, b64: "", badge: "", err: "" };
+      }
+      const ag = TEAM[agentId] || TEAM.maya;
+      if (!cfg.geminiKey) {
+        return { mode: "fallback", clean, audioBuf: null, b64: "", badge: "🤖 Add Gemini Key", err: "No key" };
+      }
+      const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
+      if (!res.b64) {
+        return { mode: "fallback", clean, audioBuf: null, b64: "", badge: `🤖 TTS ${res.err}`, err: res.err };
+      }
+      // Pre-decode WAV into memory BEFORE revealing text so audio starts on frame 0!
+      const ctx = ensureAudioCtx();
+      if (ctx) {
+        try {
+          if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+          const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(res.b64));
+          return { mode: "buffer", clean, audioBuf, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
+        } catch (err) {
+          console.warn("AudioContext pre-decode fallback:", err);
+        }
+      }
+      return { mode: "blob", clean, audioBuf: null, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
+    }
+
+    async function playWavBase64(b64, preDecodedBuf = null) {
       stopAllSpeech();
-      // 1. Best cross-browser engine: Web Audio API (bypasses mobile data-URI limits & async autoplay drop!)
+      // 1. Instant 0ms Web Audio playback when pre-decoded buffer is ready!
       const ctx = ensureAudioCtx();
       if (ctx) {
         try {
           if (ctx.state === "suspended") await ctx.resume();
-          const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(b64));
+          const audioBuf = preDecodedBuf || await ctx.decodeAudioData(b64ToArrayBuffer(b64));
           return await new Promise((resolve) => {
             const src = ctx.createBufferSource();
             src.buffer = audioBuf;
             src.connect(ctx.destination);
             activeBufferSource = src;
-            const safety = setTimeout(() => { if (activeBufferSource === src) activeBufferSource = null; resolve(true); }, Math.ceil(audioBuf.duration * 1000) + 1500);
+            const safety = setTimeout(() => { if (activeBufferSource === src) activeBufferSource = null; resolve(true); }, Math.ceil(audioBuf.duration * 1000) + 1200);
             src.onended = () => { clearTimeout(safety); if (activeBufferSource === src) activeBufferSource = null; resolve(true); };
             src.start(0);
           });
@@ -1373,7 +1405,7 @@
           console.warn("AudioContext decode fallback:", err);
         }
       }
-      // 2. Fallback: Blob URL HTMLAudioElement (still vastly better than huge data URI!)
+      // 2. Fallback: Blob URL HTMLAudioElement
       try {
         const blobUrl = URL.createObjectURL(new Blob([b64ToArrayBuffer(b64)], { type: "audio/wav" }));
         return await new Promise((resolve) => {
@@ -1419,30 +1451,29 @@
       });
     }
 
-    async function speakAndWait(agentId, text) {
-      const clean = cleanForVoice(text);
-      if (!clean || !cfg.autoSpeak) {
-        await new Promise((r) => setTimeout(r, Math.min(2400, Math.max(900, clean.length * 18))));
+    async function playPreparedSpeech(agentId, prep) {
+      if (!prep || prep.mode === "silent") {
+        const len = prep?.clean?.length || 40;
+        await new Promise((r) => setTimeout(r, Math.min(2400, Math.max(900, len * 18))));
         return;
       }
-      const ag = TEAM[agentId] || TEAM.maya;
       const msSt = document.getElementById("msState");
-      if (cfg.geminiKey) {
-        const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
-        if (res.b64) {
-          lastVoiceBadge = `🎙️ ${ag.ttsVoice}`;
-          if (msSt) msSt.textContent = lastVoiceBadge;
-          const ok = await playWavBase64(res.b64);
-          if (ok) return;
-          lastVoiceBadge = "🤖 Audio blocked";
-        } else {
-          lastVoiceBadge = `🤖 TTS ${res.err}`;
-        }
+      if (prep.mode === "buffer" || prep.mode === "blob") {
+        lastVoiceBadge = prep.badge;
+        if (msSt) msSt.textContent = lastVoiceBadge;
+        const ok = await playWavBase64(prep.b64, prep.audioBuf);
+        if (ok) return;
+        lastVoiceBadge = "🤖 Audio blocked";
       } else {
-        lastVoiceBadge = "🤖 Add Gemini Key";
+        lastVoiceBadge = prep.badge || "🤖 TTS fallback";
       }
       if (msSt) msSt.textContent = lastVoiceBadge;
-      await speakBrowserFallback(agentId, clean);
+      await speakBrowserFallback(agentId, prep.clean);
+    }
+
+    async function speakAndWait(agentId, text) {
+      const prep = await prepareSpeech(agentId, text);
+      await playPreparedSpeech(agentId, prep);
     }
 
     // Fetch with strict AbortController timeout so agents NEVER hang on "Thinking..."
@@ -1629,12 +1660,29 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       return { ok: false, url, msg: `Upload trigger failed (HTTP ${r.status}). PAT aur workflow check karein.` };
     }
 
-    async function agentSpeakTurn(agentId, text, url = "", badgeText = "Ready") {
+    async function agentSpeakTurn(agentId, text, url = "", badgeText = "Ready", prefetchedSpeech = null) {
       const ag = TEAM[agentId];
+      let prep = null;
+      if (prefetchedSpeech && typeof prefetchedSpeech.then === "function") {
+        setActiveVisual(agentId, "thinking");
+        setSubtitle(ag.name, "🎙️ Aawaz taiyaar...", ag.color, "", "", "Syncing…");
+        prep = await prefetchedSpeech;
+      } else if (prefetchedSpeech) {
+        prep = prefetchedSpeech;
+      } else if (cfg.autoSpeak && cfg.geminiKey) {
+        // Keep thinking animation until audio buffer is decoded so avatar NEVER flaps silently!
+        setActiveVisual(agentId, "thinking");
+        setSubtitle(ag.name, "🎙️ Aawaz taiyaar...", ag.color, "", "", "Preparing voice…");
+        prep = await prepareSpeech(agentId, text);
+      } else {
+        prep = await prepareSpeech(agentId, text);
+      }
+      // Reveal text, activate speaking wave, log, and start audio on the EXACT same tick (0ms gap!)
+      const finalBadge = prep?.badge || badgeText;
       setActiveVisual(agentId, "speaking", text);
-      setSubtitle(ag.name, text, ag.color, url, url ? "Open ↗" : "", badgeText);
+      setSubtitle(ag.name, text, ag.color, url, url ? "Open ↗" : "", finalBadge);
       pushLog(ag.name, ag.id, text, ag.color, url);
-      await speakAndWait(agentId, text);
+      await playPreparedSpeech(agentId, prep);
     }
 
     function detectVideoIntent(txt) {
@@ -1791,17 +1839,48 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           ? `Latest cloud run: #${lastRuns[0].run_number} (${lastRuns[0].name}) — ${lastRuns[0].conclusion || lastRuns[0].status}`
           : "";
 
-        // SEQUENTIAL conference room turns so every employee HEARS the previous teammate's live reply!
+        // SEQUENTIAL conference room turns with LOOKAHEAD PREFETCH:
+        // Current speaker's audio plays while the NEXT teammate's reply + TTS buffer prepare in parallel
+        // (zero concurrent TTS calls -> zero 429s, near-0ms turn gap, exact text-audio sync!).
         let roundTranscript = "";
+        let pendingNext = null;
         for (let i = 0; i < roster.length; i++) {
           const id = roster[i];
           const ag = TEAM[id];
-          setActiveVisual(id, "thinking");
-          setSubtitle(ag.name, i === 0 ? "Soch rahe hain..." : "Teammate ki baat sunkar reply bana rahe hain...", ag.color, "", "", "Thinking…");
-          const aiRes = await callAI(id, text, extraCtx, roundTranscript);
-          await agentSpeakTurn(id, aiRes.text, "", aiRes.provider);
-          if (!aiRes.ok) break; // Stop cascade immediately if API key is missing/invalid
+          let aiRes;
+          let prepSpeech;
+          if (pendingNext) {
+            const prefetched = await pendingNext;
+            pendingNext = null;
+            aiRes = prefetched.aiRes;
+            prepSpeech = prefetched.prepSpeech;
+          } else {
+            setActiveVisual(id, "thinking");
+            setSubtitle(ag.name, i === 0 ? "Soch rahe hain..." : "Teammate ki baat sunkar reply bana rahe hain...", ag.color, "", "", "Thinking…");
+            aiRes = await callAI(id, text, extraCtx, roundTranscript);
+            if (cfg.autoSpeak && cfg.geminiKey) {
+              setSubtitle(ag.name, "🎙️ Aawaz taiyaar...", ag.color, "", "", "Preparing voice…");
+            }
+            prepSpeech = await prepareSpeech(id, aiRes.text);
+          }
           roundTranscript += `${ag.name}: ${aiRes.text}\n`;
+
+          // Reveal text, animate mouth/wave, and start speaking audio on the EXACT same tick!
+          const speakPromise = agentSpeakTurn(id, aiRes.text, "", aiRes.provider, prepSpeech);
+
+          // While speaker `i` is talking, prefetch speaker `i+1`'s AI reply + decoded TTS WAV!
+          if (aiRes.ok && i + 1 < roster.length) {
+            const nextId = roster[i + 1];
+            const snapshotTranscript = roundTranscript;
+            pendingNext = (async () => {
+              const nAi = await callAI(nextId, text, extraCtx, snapshotTranscript);
+              const nPrep = await prepareSpeech(nextId, nAi.text);
+              return { aiRes: nAi, prepSpeech: nPrep };
+            })();
+          }
+
+          await speakPromise;
+          if (!aiRes.ok) break; // Stop cascade immediately if API key is missing/invalid
         }
       } finally {
         setActiveVisual("none");

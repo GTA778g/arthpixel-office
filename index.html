@@ -1249,9 +1249,28 @@
     }
 
     let activeTtsAudio = null;
+    let activeBufferSource = null;
+    let sharedAudioCtx = null;
     const ttsAudioCache = new Map();
+    let lastVoiceBadge = "";
+
+    function ensureAudioCtx() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AC();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+        return sharedAudioCtx;
+      } catch {
+        return null;
+      }
+    }
 
     function stopAllSpeech() {
+      if (activeBufferSource) {
+        try { activeBufferSource.stop(); } catch {}
+        activeBufferSource = null;
+      }
       if (activeTtsAudio) {
         try { activeTtsAudio.pause(); activeTtsAudio.currentTime = 0; } catch {}
         activeTtsAudio = null;
@@ -1271,62 +1290,105 @@
     }
 
     async function fetchGeminiTtsWav(voice, spokenText) {
-      if (!cfg.geminiKey || !spokenText) return "";
+      if (!cfg.geminiKey || !spokenText) return { b64: "", err: "No Gemini key" };
       const cacheKey = `${voice}|${spokenText}`;
-      if (ttsAudioCache.has(cacheKey)) return ttsAudioCache.get(cacheKey);
-      const r = await fetchTimeout(
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
-          body: JSON.stringify({
-            model: "gemini-3.8-flash-tts",
-            input: [{ type: "user_input", content: [{ type: "text", text: spokenText }] }],
-            response_format: { type: "audio" },
-            generation_config: { speech_config: [{ voice }] },
-          }),
-        },
-        13000
-      );
-      if (!r.ok) return "";
-      const d = await r.json();
-      let b64 = "";
-      if (Array.isArray(d?.steps)) {
-        for (const s of d.steps) {
-          if (s.type === "model_output") {
-            for (const c of s.content || []) {
-              if (c.type === "audio" && c.data) { b64 = c.data; break; }
+      if (ttsAudioCache.has(cacheKey)) return { b64: ttsAudioCache.get(cacheKey), err: "" };
+
+      let lastErr = "";
+      // Up to 2 tries (handles transient 429/503 bursts cleanly!)
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetchTimeout(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
+              body: JSON.stringify({
+                model: "gemini-3.8-flash-tts",
+                input: [{ type: "user_input", content: [{ type: "text", text: spokenText }] }],
+                response_format: { type: "audio" },
+                generation_config: { speech_config: [{ voice }] },
+              }),
+            },
+            15000
+          );
+          if (r.ok) {
+            const d = await r.json();
+            let b64 = "";
+            if (Array.isArray(d?.steps)) {
+              for (const s of d.steps) {
+                if (s.type === "model_output") {
+                  for (const c of s.content || []) {
+                    if (c.type === "audio" && c.data) { b64 = c.data; break; }
+                  }
+                }
+              }
             }
+            if (b64) {
+              if (ttsAudioCache.size >= 24) {
+                ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+              }
+              ttsAudioCache.set(cacheKey, b64);
+              return { b64, err: "" };
+            }
+            lastErr = "empty audio";
+          } else {
+            lastErr = `HTTP ${r.status}`;
+            if (r.status === 401 || r.status === 403) break;
           }
+        } catch (err) {
+          lastErr = err.name === "AbortError" ? "timeout" : "net err";
         }
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 1400));
       }
-      if (b64) {
-        if (ttsAudioCache.size >= 24) {
-          const oldest = ttsAudioCache.keys().next().value;
-          ttsAudioCache.delete(oldest);
-        }
-        ttsAudioCache.set(cacheKey, b64);
-      }
-      return b64;
+      return { b64: "", err: lastErr };
     }
 
-    function playWavBase64(b64) {
-      return new Promise((resolve) => {
+    function b64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function playWavBase64(b64) {
+      stopAllSpeech();
+      // 1. Best cross-browser engine: Web Audio API (bypasses mobile data-URI limits & async autoplay drop!)
+      const ctx = ensureAudioCtx();
+      if (ctx) {
         try {
-          stopAllSpeech();
-          const audio = new Audio(`data:audio/wav;base64,${b64}`);
-          activeTtsAudio = audio;
-          const safety = setTimeout(() => { if (activeTtsAudio === audio) activeTtsAudio = null; resolve(true); }, 28000);
-          audio.onended = () => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(true); };
-          audio.onerror = () => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(false); };
-          const p = audio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => { clearTimeout(safety); if (activeTtsAudio === audio) activeTtsAudio = null; resolve(false); });
-          }
-        } catch {
-          resolve(false);
+          if (ctx.state === "suspended") await ctx.resume();
+          const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(b64));
+          return await new Promise((resolve) => {
+            const src = ctx.createBufferSource();
+            src.buffer = audioBuf;
+            src.connect(ctx.destination);
+            activeBufferSource = src;
+            const safety = setTimeout(() => { if (activeBufferSource === src) activeBufferSource = null; resolve(true); }, Math.ceil(audioBuf.duration * 1000) + 1500);
+            src.onended = () => { clearTimeout(safety); if (activeBufferSource === src) activeBufferSource = null; resolve(true); };
+            src.start(0);
+          });
+        } catch (err) {
+          console.warn("AudioContext decode fallback:", err);
         }
-      });
+      }
+      // 2. Fallback: Blob URL HTMLAudioElement (still vastly better than huge data URI!)
+      try {
+        const blobUrl = URL.createObjectURL(new Blob([b64ToArrayBuffer(b64)], { type: "audio/wav" }));
+        return await new Promise((resolve) => {
+          const audio = new Audio(blobUrl);
+          activeTtsAudio = audio;
+          const cleanup = () => { try { URL.revokeObjectURL(blobUrl); } catch {} if (activeTtsAudio === audio) activeTtsAudio = null; };
+          const safety = setTimeout(() => { cleanup(); resolve(true); }, 28000);
+          audio.onended = () => { clearTimeout(safety); cleanup(); resolve(true); };
+          audio.onerror = () => { clearTimeout(safety); cleanup(); resolve(false); };
+          const p = audio.play();
+          if (p && typeof p.catch === "function") p.catch(() => { clearTimeout(safety); cleanup(); resolve(false); });
+        });
+      } catch {
+        return false;
+      }
     }
 
     function speakBrowserFallback(agentId, clean) {
@@ -1338,7 +1400,6 @@
           const ag = TEAM[agentId] || TEAM.maya;
           const voices = window.speechSynthesis.getVoices();
           const isFem = agentId === "maya" || agentId === "kavya";
-          // Prefer Google Natural Hindi/Indian English voices over generic robotic OS default
           const pick =
             voices.find((v) => /google/i.test(v.name) && v.lang === "en-IN" && (isFem ? /female|wavenet|neural|heera|kalpana|veena/i.test(v.name) : true)) ||
             voices.find((v) => /google/i.test(v.name) && /en-IN|hi-IN/i.test(v.lang)) ||
@@ -1365,19 +1426,22 @@
         return;
       }
       const ag = TEAM[agentId] || TEAM.maya;
-      // 1. Primary: Studio-quality FREE Gemini 3.8 Natural Human Voice (Kore/Aoede/Puck/Charon!)
+      const msSt = document.getElementById("msState");
       if (cfg.geminiKey) {
-        try {
-          const wavB64 = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
-          if (wavB64) {
-            const ok = await playWavBase64(wavB64);
-            if (ok) return;
-          }
-        } catch (err) {
-          console.warn("Gemini TTS fallback:", err);
+        const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
+        if (res.b64) {
+          lastVoiceBadge = `🎙️ ${ag.ttsVoice}`;
+          if (msSt) msSt.textContent = lastVoiceBadge;
+          const ok = await playWavBase64(res.b64);
+          if (ok) return;
+          lastVoiceBadge = "🤖 Audio blocked";
+        } else {
+          lastVoiceBadge = `🤖 TTS ${res.err}`;
         }
+      } else {
+        lastVoiceBadge = "🤖 Add Gemini Key";
       }
-      // 2. Graceful fallback: best available browser Indian voice (if offline / rate-limited / no key)
+      if (msSt) msSt.textContent = lastVoiceBadge;
       await speakBrowserFallback(agentId, clean);
     }
 
@@ -1846,11 +1910,12 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
 
     // Direct-talk auto-unlock on FIRST user interaction anywhere on screen (browser security requirement)
     function unlockDirectLive() {
+      ensureAudioCtx();
       if (audioUnlocked) return;
       audioUnlocked = true;
       if (liveCallMode && recognition && !listening && !busy) {
         startListeningSafe();
-        toast("🎙️ LIVE Mic Active — Seedha boliye!");
+        toast("🎙️ LIVE Mic & Studio Audio Active — Boliye!");
       }
     }
     document.addEventListener("pointerdown", unlockDirectLive, { once: true });
@@ -1858,14 +1923,15 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
     // Events
     document.getElementById("liveCallBtn").onclick = (e) => {
       e.stopPropagation();
+      ensureAudioCtx();
       liveCallMode = !liveCallMode; cfg.liveCall = liveCallMode; saveCfg();
       if (liveCallMode) { cfg.autoSpeak = true; saveCfg(); startListeningSafe(); toast("🔴 Direct LIVE ON — Boliye!"); }
       else { stopAllSpeech(); if (recognition && listening) { try { recognition.stop(); } catch {} } toast("Text mode active."); }
     };
-    document.querySelectorAll(".workstation").forEach((w) => w.onclick = () => setTargetMode(w.dataset.agent));
-    document.querySelectorAll(".mode-pill").forEach((b) => b.onclick = () => setTargetMode(b.dataset.target));
-    document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => handleSend(c.dataset.cmd));
-    document.getElementById("sendBtn").onclick = () => handleSend();
+    document.querySelectorAll(".workstation").forEach((w) => w.onclick = () => { ensureAudioCtx(); setTargetMode(w.dataset.agent); });
+    document.querySelectorAll(".mode-pill").forEach((b) => b.onclick = () => { ensureAudioCtx(); setTargetMode(b.dataset.target); });
+    document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => { ensureAudioCtx(); handleSend(c.dataset.cmd); });
+    document.getElementById("sendBtn").onclick = () => { ensureAudioCtx(); handleSend(); };
     document.getElementById("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
     document.getElementById("syncMemBtn").onclick = async () => { await loadSharedMemory(); await pushSharedMemory(true); toast("💾 Phone ↔ PC Memory Synced!"); };
     document.getElementById("refreshStatsBtn").onclick = async () => { await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns(), loadSharedMemory()]); toast("🔄 Live Stats, Book & Memory Synced!"); };

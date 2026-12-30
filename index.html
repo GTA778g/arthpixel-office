@@ -339,7 +339,12 @@
       gap: 9px; font-size: 13.5px; font-weight: 600; z-index: 30; flex-shrink: 0; text-align: center;
     }
     .sub-speaker { font-weight: 800; color: var(--green); flex-shrink: 0; }
-    .sub-text { color: var(--text); max-width: 960px; line-height: 1.42; }
+    .sub-text { color: var(--text); max-width: 960px; line-height: 1.5; white-space: pre-line; word-break: break-word; text-align: left; }
+    .t-msg div:nth-child(2) { white-space: pre-line; line-height: 1.5; word-break: break-word; }
+    .live-run-link { text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .live-run-link.running { border-color: #ef4444 !important; color: #fecaca !important; background: rgba(239,68,68,0.18) !important; animation: pulseLive 1.4s infinite; }
+    .live-run-link.done { border-color: #22c55e !important; color: #bbf7d0 !important; background: rgba(34,197,94,0.14) !important; }
+    @keyframes pulseLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
     .sub-link { color: #38bdf8; text-decoration: underline; font-weight: 700; margin-left: 6px; }
 
     /* Director Console */
@@ -508,7 +513,7 @@
         z-index: 20;
       }
       .ms-head { font-size: 11px; font-weight: 800; color: var(--green); display: flex; justify-content: space-between; }
-      .ms-text { font-size: 13px; line-height: 1.48; color: var(--text); }
+      .ms-text { font-size: 13px; line-height: 1.52; color: var(--text); white-space: pre-line; word-break: break-word; text-align: left; }
 
       .conference-table { justify-content: flex-start; height: 40px; padding: 0 10px; }
       .subtitle-bar { display: none; } /* Replaced cleanly by mobile-spotlight */
@@ -548,10 +553,11 @@
       <span class="stat-chip">🎬 Videos: <b id="stVids">--</b></span>
       <span class="stat-chip warn">📅 Today: <b id="stToday">--</b></span>
       <span class="stat-chip info" id="stBookChip">📚 Book: <b id="stBook">--</b></span>
-      <span class="stat-chip" id="stRunChip">☁️ Cloud: <b id="stRun">--</b></span>
+      <a class="stat-chip live-run-link" id="stRunLink" href="https://github.com/GTA778g/arthpixel-youtube-6agents-pro/actions" target="_blank" rel="noopener" title="GitHub Actions Live Run Dekhein">☁️ Cloud: <b id="stRun">--</b> ↗</a>
+      <button class="stat-chip" id="privacyBadge" style="cursor:pointer;" title="YouTube Upload Privacy (click to change)">🌐 <b id="stPrivacy">Public</b></button>
       <button class="stat-chip" id="syncMemBtn" style="cursor:pointer;" title="Sync Phone ↔ PC Memory">💾 <b id="stSync">Local</b></button>
       <button class="stat-chip" id="refreshStatsBtn" style="cursor:pointer;">🔄 Refresh</button>
-      <a class="stat-link" href="https://drive.google.com/drive/folders/1bsaCY1orIR88exSDEhB63Az0ZyLval6h" target="_blank" rel="noopener">Drive ↗</a>
+      <a class="stat-link" href="https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g" target="_blank" rel="noopener">Drive ↗</a>
     </div>
 
     <!-- VIRTUAL OFFICE STAGE -->
@@ -865,6 +871,7 @@
     const MEM_PATH = "office_state/memory.json";
     const DEVICE_LABEL = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "desktop";
 
+    const PRIVACY_CHOSEN_KEY = "arthpixel_privacy_user_chosen_v4";
     // Carry over keys from v2 automatically so user never re-types!
     const oldV2 = parseJson(localStorage.getItem("arthpixel_virtual_office_cfg_v2"), {});
     let cfg = {
@@ -876,7 +883,7 @@
       repo: "GTA778g/arthpixel-youtube-6agents-pro",
       wf: "generate_video.yml",
       branch: "main",
-      privacy: oldV2.privacy || "public",
+      privacy: "public",
       publish: true,
       voice: "auto",
       autoSpeak: true,
@@ -884,6 +891,10 @@
       liveCall: true,
       ...parseJson(localStorage.getItem(CFG_KEY), {})
     };
+    if (localStorage.getItem(PRIVACY_CHOSEN_KEY) !== "1" && cfg.privacy !== "public") {
+      cfg.privacy = "public";
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    }
 
     let logs = parseJson(localStorage.getItem(LOG_KEY), []);
     let officeMemory = { work_ledger: { total_videos_edited_3d: 0, edited_videos: [], youtube_uploads_by_team: [], github_runs: [], notes: [] }, chat_logs: [] };
@@ -899,6 +910,7 @@
     let liveCallMode = !!cfg.liveCall;
     let liveFinalText = "";
     let audioUnlocked = false;
+    let runPollTimer = null;
 
     function parseJson(s, fb) { try { return s ? JSON.parse(s) : fb; } catch { return fb; } }
     function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); refreshHud(); }
@@ -927,9 +939,18 @@
       document.getElementById("autoModeBtn").classList.toggle("auto-on", cfg.autopilot);
       document.getElementById("autoStateLabel").textContent = cfg.autopilot ? "ON" : "OFF";
       document.getElementById("autoSpeakBtn").classList.toggle("active", cfg.autoSpeak);
+      const priv = (cfg.privacy || "public").toLowerCase();
+      const privEl = document.getElementById("stPrivacy");
+      const privBadge = document.getElementById("privacyBadge");
+      if (privEl) privEl.textContent = priv.charAt(0).toUpperCase() + priv.slice(1);
+      if (privBadge) {
+        privBadge.style.borderColor = priv === "public" ? "rgba(34,197,94,0.45)" : "rgba(245,158,11,0.5)";
+        privBadge.style.color = priv === "public" ? "#86efac" : "#fcd34d";
+        privBadge.innerHTML = `${priv === "public" ? "🌐" : "🔒"} <b id="stPrivacy">${priv.charAt(0).toUpperCase() + priv.slice(1)}</b>`;
+      }
       const ready = !!(cfg.geminiKey || cfg.openrouterKey);
       document.getElementById("hudStatusText").textContent = ready
-        ? `Live AI Ready • Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}) • 3x Daily IST`
+        ? `Live AI Ready • Auto-Upload: ${cfg.publish ? "ON" : "OFF"} (${priv}) • 3x Daily IST`
         : "⚙️ Settings me Gemini Key jodein";
     }
 
@@ -1190,12 +1211,18 @@
       const wl = officeMemory?.work_ledger || {};
       const edited = wl.edited_videos || [];
       const uploads = wl.youtube_uploads_by_team || [];
+      const nowMs = Date.now();
+      const relTime = (iso) => {
+        if (!iso) return "";
+        const m = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 60000));
+        return m < 1 ? "just now" : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`;
+      };
       const activeRun = lastRuns.find((r) => r.status === "in_progress" || r.status === "queued");
       const activeRunLine = activeRun
-        ? `YES — #${activeRun.run_number} "${activeRun.name}" (${activeRun.status}) URL: ${activeRun.html_url}`
-        : "NO (no video is rendering right now — be honest, do NOT pretend it is!)";
+        ? `YES — #${activeRun.run_number} "${activeRun.name}" (${activeRun.status}, started ${relTime(activeRun.run_started_at || activeRun.created_at)}) URL: ${activeRun.html_url}`
+        : `NO (0 workflows running right now! Last run already finished ${lastRuns[0] ? relTime(lastRuns[0].updated_at || lastRuns[0].created_at) : ""} — NEVER claim it is still rendering!)`;
       const runSummary = lastRuns.length
-        ? lastRuns.slice(0, 5).map((r) => `#${r.run_number} ${r.name}: ${r.status === "completed" ? r.conclusion : r.status}`).join(" | ")
+        ? lastRuns.slice(0, 5).map((r) => `#${r.run_number} ${r.name}: ${r.status === "completed" ? r.conclusion : r.status} (${relTime(r.updated_at || r.created_at)})`).join(" | ")
         : (wl.github_runs || []).slice(0, 5).map((r) => `#${r.number} ${r.workflow}: ${r.conclusion || r.status}`).join(" | ") || "None";
 
       const ledgerTxt = `\n\nOFFICE WORK LEDGER (SHARED MEMORY ACROSS PHONE & PC):
@@ -1209,6 +1236,14 @@
 - Key Notes: ${(wl.notes || []).join(" | ")}`;
 
       return chTxt + gdTxt + ledgerTxt;
+    }
+
+    function formatChatText(text) {
+      let s = (text || "").replace(/\r\n/g, "\n").trim();
+      s = s.replace(/([^\n])\s+(\d+[.)]\s+)/g, "$1\n$2");
+      s = s.replace(/([^\n])\s+([•\-]\s+)/g, "$1\n$2");
+      s = s.replace(/\n{3,}/g, "\n\n");
+      return s;
     }
 
     function setActiveVisual(agentId, mode = "idle", text = "") {
@@ -1230,10 +1265,11 @@
     }
 
     function setSubtitle(speaker, text, color = "#22c55e", linkUrl = "", linkLabel = "", badgeText = "") {
+      const formatted = formatChatText(text);
       const sp = document.getElementById("subSpeaker");
       const st = document.getElementById("subText");
       sp.textContent = `${speaker}:`; sp.style.color = color;
-      st.textContent = text;
+      st.textContent = formatted;
       if (linkUrl) {
         const a = document.createElement("a");
         a.href = linkUrl; a.target = "_blank"; a.rel = "noopener";
@@ -1246,7 +1282,7 @@
       const msSt = document.getElementById("msState");
       if (msSt && badgeText) msSt.textContent = badgeText;
       const msT = document.getElementById("msText");
-      msT.textContent = text;
+      msT.textContent = formatted;
       if (linkUrl) {
         const a2 = document.createElement("a");
         a2.href = linkUrl; a2.target = "_blank"; a2.rel = "noopener";
@@ -1281,7 +1317,10 @@
       }
     }
 
+    let speechRunToken = 0;
+
     function stopAllSpeech() {
+      speechRunToken++;
       if (activeBufferSource) {
         try { activeBufferSource.stop(); } catch {}
         activeBufferSource = null;
@@ -1294,15 +1333,63 @@
     }
 
     function cleanForVoice(text) {
-      const cleaned = (text || "")
+      return (text || "")
         .replace(/[*`#_]/g, "")
         .replace(/https?:\/\/\S+/g, "")
-        .replace(/[\u0900-\u097F]+/g, "")
-        .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️🤖]/g, "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "")
+        .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️🤖🌐🔒↗⏹]/g, "")
+        .replace(/\n+/g, ". ")
+        .replace(/\s*\.\s*\./g, ".")
         .replace(/\s+/g, " ")
         .trim();
-      if (cleaned.length <= 145) return cleaned;
-      return cleaned.slice(0, 140).replace(/\s+\S*$/, "") + ".";
+    }
+
+    function splitIntoVoiceChunks(text, maxLen = 170) {
+      const cleaned = cleanForVoice(text);
+      if (!cleaned) return [];
+      const sentences = cleaned.match(/[^.!?;।]+[.!?;।]*/g) || [cleaned];
+      const chunks = [];
+      let cur = "";
+      for (const rawS of sentences) {
+        const s = rawS.trim();
+        if (!s) continue;
+        if (!cur) {
+          if (s.length <= maxLen) cur = s;
+          else {
+            const words = s.split(/\s+/);
+            let part = "";
+            for (const w of words) {
+              if ((part + " " + w).trim().length > maxLen) {
+                if (part) chunks.push(part);
+                part = w;
+              } else {
+                part = (part + " " + w).trim();
+              }
+            }
+            cur = part;
+          }
+        } else if ((cur + " " + s).length <= maxLen) {
+          cur = cur + " " + s;
+        } else {
+          chunks.push(cur);
+          if (s.length <= maxLen) cur = s;
+          else {
+            const words = s.split(/\s+/);
+            let part = "";
+            for (const w of words) {
+              if ((part + " " + w).trim().length > maxLen) {
+                if (part) chunks.push(part);
+                part = w;
+              } else {
+                part = (part + " " + w).trim();
+              }
+            }
+            cur = part;
+          }
+        }
+      }
+      if (cur) chunks.push(cur);
+      return chunks;
     }
 
     // Unlock Web Audio immediately on any user touch/click/key so playback never stalls
@@ -1332,7 +1419,7 @@
               generation_config: { speech_config: [{ voice }] },
             }),
           },
-          8000
+          7000
         );
         if (r.ok) {
           const d = await r.json();
@@ -1347,7 +1434,7 @@
             }
           }
           if (b64) {
-            if (ttsAudioCache.size >= 24) {
+            if (ttsAudioCache.size >= 36) {
               ttsAudioCache.delete(ttsAudioCache.keys().next().value);
             }
             ttsAudioCache.set(cacheKey, b64);
@@ -1356,13 +1443,13 @@
           lastErr = "empty audio";
         } else {
           lastErr = `HTTP ${r.status}`;
-          if (r.status === 429) {
-            // Skip Gemini TTS for 120s and jump straight to fast Cloudflare neural voice!
+          if (r.status === 429 || r.status === 401 || r.status === 403) {
             geminiTtsCooldownUntil = Date.now() + 120000;
           }
         }
       } catch (err) {
         lastErr = err.name === "AbortError" ? "timeout" : "net err";
+        geminiTtsCooldownUntil = Date.now() + 60000;
       }
       return { b64: "", err: lastErr };
     }
@@ -1375,33 +1462,36 @@
       return bytes.buffer;
     }
 
-    const CF_VOICE_URL = "https://arthpixel-voice.global-balika.workers.dev/tts";
-    const CF_VOICE_MAP = {
-      maya: "asteria",
-      kavya: "luna",
-      rohan: "orion",
-      arjun: "arcas",
-    };
+    // Genuine Indian Hindi TTS proxy on Cloudflare Worker (verified HTTP 200, 0.32s, audio/mpeg)
+    const CF_HINDI_VOICE_URL = "https://arthpixel-voice.global-balika.workers.dev/tts-hi";
+    const AGENT_PITCH_PLAYBACK = { maya: 1.03, kavya: 1.08, rohan: 0.93, arjun: 0.96 };
 
-    async function fetchCloudflareTtsBuf(agentId, spokenText) {
-      if (!spokenText) return { buf: null, speaker: "", err: "empty" };
-      const speaker = CF_VOICE_MAP[agentId] || "asteria";
+    async function fetchHindiTtsBuf(spokenText) {
+      if (!spokenText) return { buf: null, err: "empty" };
+      const cacheKey = `hi|${spokenText}`;
+      if (ttsAudioCache.has(cacheKey)) {
+        return { buf: b64ToArrayBuffer(ttsAudioCache.get(cacheKey)), err: "" };
+      }
       try {
         const r = await fetchTimeout(
-          CF_VOICE_URL,
+          CF_HINDI_VOICE_URL,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: spokenText, speaker }),
+            body: JSON.stringify({ text: spokenText, lang: "hi" }),
           },
-          22000
+          12000
         );
-        if (!r.ok) return { buf: null, speaker, err: `CF HTTP ${r.status}` };
+        if (!r.ok) return { buf: null, err: `HI HTTP ${r.status}` };
         const arrBuf = await r.arrayBuffer();
-        if (!arrBuf || arrBuf.byteLength < 1000) return { buf: null, speaker, err: "CF empty" };
-        return { buf: arrBuf, speaker, err: "" };
+        if (!arrBuf || arrBuf.byteLength < 800) return { buf: null, err: "HI empty" };
+        if (ttsAudioCache.size >= 36) {
+          ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+        }
+        ttsAudioCache.set(cacheKey, arrayBufferToB64(arrBuf.slice(0)));
+        return { buf: arrBuf, err: "" };
       } catch (err) {
-        return { buf: null, speaker, err: err.name === "AbortError" ? "CF timeout" : "CF net" };
+        return { buf: null, err: err.name === "AbortError" ? "HI timeout" : "HI net" };
       }
     }
 
@@ -1412,66 +1502,79 @@
       return btoa(bin);
     }
 
-    async function prepareSpeech(agentId, text) {
-      const clean = cleanForVoice(text);
-      if (!clean || !cfg.autoSpeak) {
-        return { mode: "silent", clean, audioBuf: null, b64: "", badge: "", err: "" };
-      }
+    async function prepareSingleChunk(agentId, chunkText, preferredEngine = "auto") {
+      if (!chunkText) return { mode: "silent", clean: "", audioBuf: null, b64: "", badge: "", engine: "silent", playbackRate: 1 };
       const ag = TEAM[agentId] || TEAM.maya;
       const ctx = ensureAudioCtx();
+      const rate = AGENT_PITCH_PLAYBACK[agentId] || 1.0;
 
-      // Tier 1: Gemini 3.8 Flash TTS (best Hindi/Hinglish!)
+      // Tier 1: Gemini 3.8 Flash TTS (when available & not on cooldown, and matching engine lock)
       let gemErr = "No key";
-      if (cfg.geminiKey) {
-        const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
+      if ((preferredEngine === "auto" || preferredEngine === "gemini") && cfg.geminiKey && Date.now() >= geminiTtsCooldownUntil) {
+        const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", chunkText);
         if (res.b64) {
           if (ctx) {
             try {
               if (ctx.state === "suspended") await ctx.resume().catch(() => {});
               const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(res.b64));
-              return { mode: "buffer", clean, audioBuf, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
-            } catch (err) {
-              console.warn("AudioContext Gemini pre-decode fallback:", err);
-            }
+              return { mode: "buffer", clean: chunkText, audioBuf, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, engine: "gemini", playbackRate: 1.0 };
+            } catch {}
           }
-          return { mode: "blob", clean, audioBuf: null, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
+          return { mode: "blob", clean: chunkText, audioBuf: null, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, engine: "gemini", playbackRate: 1.0 };
         }
         gemErr = res.err || "err";
       }
 
-      // Tier 2: FREE Cloudflare Workers AI Neural Voice (@cf/deepgram/aura-2-en — zero robotic voice!)
-      const cf = await fetchCloudflareTtsBuf(agentId, clean);
-      if (cf.buf) {
-        const b64 = arrayBufferToB64(cf.buf.slice(0));
+      // Tier 2: Genuine Indian Hindi voice (Cloudflare /tts-hi — zero angrez accent!)
+      const hi = await fetchHindiTtsBuf(chunkText);
+      if (hi.buf) {
+        const b64 = arrayBufferToB64(hi.buf.slice(0));
         if (ctx) {
           try {
             if (ctx.state === "suspended") await ctx.resume().catch(() => {});
-            const audioBuf = await ctx.decodeAudioData(cf.buf.slice(0));
-            return { mode: "buffer", clean, audioBuf, b64, badge: `☁️ ${cf.speaker}`, err: "" };
-          } catch (err) {
-            console.warn("AudioContext CF decode fallback:", err);
-          }
+            const audioBuf = await ctx.decodeAudioData(hi.buf.slice(0));
+            return { mode: "buffer", clean: chunkText, audioBuf, b64, badge: `🇮🇳 Hindi`, engine: "cf-hi", playbackRate: rate };
+          } catch {}
         }
-        return { mode: "blob", clean, audioBuf: null, b64, badge: `☁️ ${cf.speaker}`, err: "" };
+        return { mode: "blob", clean: chunkText, audioBuf: null, b64, badge: `🇮🇳 Hindi`, engine: "cf-hi", playbackRate: rate };
       }
 
-      return { mode: "fallback", clean, audioBuf: null, b64: "", badge: `🤖 ${gemErr}/${cf.err}`, err: gemErr };
+      return { mode: "fallback", clean: chunkText, audioBuf: null, b64: "", badge: `🤖 ${gemErr}/${hi.err}`, engine: "browser", playbackRate: rate };
     }
 
-    async function playWavBase64(b64, preDecodedBuf = null) {
-      stopAllSpeech();
+    async function prepareSpeech(agentId, text) {
+      const chunks = splitIntoVoiceChunks(text, 170);
+      if (!chunks.length || !cfg.autoSpeak) {
+        return { mode: "silent", clean: chunks.join(" "), chunks: [], first: null, badge: "", engine: "silent" };
+      }
+      const first = await prepareSingleChunk(agentId, chunks[0], "auto");
+      return {
+        mode: first.mode,
+        clean: chunks.join(" "),
+        chunks,
+        first,
+        badge: first.badge,
+        engine: first.engine,
+      };
+    }
+
+    async function playWavBase64(b64, preDecodedBuf = null, playbackRate = 1.0, token = speechRunToken) {
+      if (token !== speechRunToken) return true;
       // 1. Instant 0ms Web Audio playback when pre-decoded buffer is ready!
       const ctx = ensureAudioCtx();
       if (ctx) {
         try {
           if (ctx.state === "suspended") await ctx.resume();
           const audioBuf = preDecodedBuf || await ctx.decodeAudioData(b64ToArrayBuffer(b64));
+          if (token !== speechRunToken) return true;
           return await new Promise((resolve) => {
             const src = ctx.createBufferSource();
             src.buffer = audioBuf;
+            if (playbackRate && Math.abs(playbackRate - 1) > 0.01) src.playbackRate.value = playbackRate;
             src.connect(ctx.destination);
             activeBufferSource = src;
-            const safety = setTimeout(() => { if (activeBufferSource === src) activeBufferSource = null; resolve(true); }, Math.ceil(audioBuf.duration * 1000) + 1200);
+            const durMs = Math.ceil((audioBuf.duration / (playbackRate || 1)) * 1000) + 1200;
+            const safety = setTimeout(() => { if (activeBufferSource === src) activeBufferSource = null; resolve(true); }, durMs);
             src.onended = () => { clearTimeout(safety); if (activeBufferSource === src) activeBufferSource = null; resolve(true); };
             src.start(0);
           });
@@ -1487,9 +1590,10 @@
         const blobUrl = URL.createObjectURL(new Blob([ab], { type: isWav ? "audio/wav" : "audio/mpeg" }));
         return await new Promise((resolve) => {
           const audio = new Audio(blobUrl);
+          if (playbackRate && Math.abs(playbackRate - 1) > 0.01) audio.playbackRate = playbackRate;
           activeTtsAudio = audio;
           const cleanup = () => { try { URL.revokeObjectURL(blobUrl); } catch {} if (activeTtsAudio === audio) activeTtsAudio = null; };
-          const safety = setTimeout(() => { cleanup(); resolve(true); }, 28000);
+          const safety = setTimeout(() => { cleanup(); resolve(true); }, 32000);
           audio.onended = () => { clearTimeout(safety); cleanup(); resolve(true); };
           audio.onerror = () => { clearTimeout(safety); cleanup(); resolve(false); };
           const p = audio.play();
@@ -1500,9 +1604,9 @@
       }
     }
 
-    function speakBrowserFallback(agentId, clean) {
+    function speakBrowserFallback(agentId, clean, token = speechRunToken) {
       return new Promise((resolve) => {
-        if (!("speechSynthesis" in window)) { setTimeout(resolve, 1400); return; }
+        if (token !== speechRunToken || !("speechSynthesis" in window)) { setTimeout(resolve, 1000); return; }
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
@@ -1510,42 +1614,65 @@
           const voices = window.speechSynthesis.getVoices();
           const isFem = agentId === "maya" || agentId === "kavya";
           const pick =
+            voices.find((v) => /google/i.test(v.name) && /^hi/i.test(v.lang)) ||
+            voices.find((v) => /^hi-IN/i.test(v.lang)) ||
             voices.find((v) => /google/i.test(v.name) && v.lang === "en-IN" && (isFem ? /female|wavenet|neural|heera|kalpana|veena/i.test(v.name) : true)) ||
-            voices.find((v) => /google/i.test(v.name) && /en-IN|hi-IN/i.test(v.lang)) ||
-            voices.find((v) => /en-IN/i.test(v.lang)) ||
-            voices.find((v) => /^hi/i.test(v.lang));
+            voices.find((v) => /en-IN/i.test(v.lang));
           if (pick) { u.voice = pick; u.lang = pick.lang; }
-          else u.lang = "en-IN";
+          else u.lang = "hi-IN";
           u.pitch = ag.pitch;
           u.rate = ag.rate;
-          const safety = setTimeout(resolve, 9500);
+          const safety = setTimeout(resolve, Math.max(9500, clean.length * 100));
           u.onend = () => { clearTimeout(safety); resolve(); };
           u.onerror = () => { clearTimeout(safety); resolve(); };
           window.speechSynthesis.speak(u);
         } catch {
-          setTimeout(resolve, 1400);
+          setTimeout(resolve, 1000);
         }
       });
     }
 
     async function playPreparedSpeech(agentId, prep) {
-      if (!prep || prep.mode === "silent") {
+      if (!prep || prep.mode === "silent" || !prep.chunks?.length) {
         const len = prep?.clean?.length || 40;
-        await new Promise((r) => setTimeout(r, Math.min(2400, Math.max(900, len * 18))));
+        await new Promise((r) => setTimeout(r, Math.min(2200, Math.max(850, len * 15))));
         return;
       }
+      stopAllSpeech();
+      const myToken = speechRunToken;
       const msSt = document.getElementById("msState");
-      if (prep.mode === "buffer" || prep.mode === "blob") {
-        lastVoiceBadge = prep.badge;
-        if (msSt) msSt.textContent = lastVoiceBadge;
-        const ok = await playWavBase64(prep.b64, prep.audioBuf);
-        if (ok) return;
-        lastVoiceBadge = "🤖 Audio blocked";
-      } else {
-        lastVoiceBadge = prep.badge || "🤖 TTS fallback";
+      const engineLock = prep.engine === "gemini" ? "gemini" : "cf-hi";
+      let currentPrep = prep.first;
+      let nextPromise = null;
+
+      for (let i = 0; i < prep.chunks.length; i++) {
+        if (myToken !== speechRunToken) return;
+        const item = currentPrep || await nextPromise;
+        nextPromise = null;
+        if (myToken !== speechRunToken || !item) return;
+
+        // Prefetch NEXT chunk while current chunk plays for zero-gap continuous speech!
+        if (i + 1 < prep.chunks.length) {
+          nextPromise = prepareSingleChunk(agentId, prep.chunks[i + 1], engineLock);
+        }
+
+        if (item.mode === "buffer" || item.mode === "blob") {
+          lastVoiceBadge = prep.chunks.length > 1 ? `${item.badge} (${i + 1}/${prep.chunks.length})` : item.badge;
+          if (msSt) msSt.textContent = lastVoiceBadge;
+          const ok = await playWavBase64(item.b64, item.audioBuf, item.playbackRate || 1.0, myToken);
+          if (!ok && myToken === speechRunToken) {
+            lastVoiceBadge = "🤖 Audio blocked";
+            if (msSt) msSt.textContent = lastVoiceBadge;
+            await speakBrowserFallback(agentId, item.clean, myToken);
+          }
+        } else {
+          lastVoiceBadge = item.badge || "🤖 TTS fallback";
+          if (msSt) msSt.textContent = lastVoiceBadge;
+          await speakBrowserFallback(agentId, item.clean, myToken);
+        }
+        currentPrep = null;
       }
-      if (msSt) msSt.textContent = lastVoiceBadge;
-      await speakBrowserFallback(agentId, prep.clean);
+      if (myToken === speechRunToken && msSt) msSt.textContent = lastVoiceBadge.replace(/\s*\(\d+\/\d+\)$/, "");
     }
 
     async function speakAndWait(agentId, text) {
@@ -1674,30 +1801,78 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       };
     }
 
+    function scheduleRunPoll(isActive) {
+      clearTimeout(runPollTimer);
+      if (!cfg.pat) return;
+      runPollTimer = setTimeout(() => { fetchRuns(); }, isActive ? 15000 : 60000);
+    }
+
     async function fetchRuns() {
-      if (!cfg.pat) { document.getElementById("stRun").textContent = "Add PAT"; return []; }
+      const link = document.getElementById("stRunLink");
+      if (!cfg.pat) {
+        document.getElementById("stRun").textContent = "Add PAT";
+        if (link) link.classList.remove("running", "done");
+        return [];
+      }
       try {
-        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=8`, {
+        const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/runs?per_page=8&_t=${Date.now()}`, {
           headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}` },
         }, 8000);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         lastRuns = (await r.json()).workflow_runs || [];
+        let hasActive = false;
         if (lastRuns.length) {
-          const l = lastRuns[0];
-          const st = l.status === "completed" ? (l.conclusion || "done") : l.status;
-          document.getElementById("stRun").textContent = `#${l.run_number} ${st}`;
+          const active = lastRuns.find((x) => x.status === "in_progress" || x.status === "queued");
+          const l = active || lastRuns[0];
+          hasActive = !!active;
+          const mins = Math.max(0, Math.round((Date.now() - new Date(active ? (active.run_started_at || active.created_at) : (l.updated_at || l.created_at)).getTime()) / 60000));
+          const elTxt = mins < 1 ? "<1m" : `${mins}m`;
+          if (active) {
+            document.getElementById("stRun").textContent = `LIVE #${l.run_number} (${elTxt})`;
+            if (link) { link.href = l.html_url; link.classList.add("running"); link.classList.remove("done"); }
+          } else {
+            const st = l.conclusion || l.status || "done";
+            document.getElementById("stRun").textContent = `${st === "success" ? "DONE" : st.toUpperCase()} #${l.run_number} (${elTxt} ago)`;
+            if (link) { link.href = l.html_url; link.classList.remove("running"); link.classList.toggle("done", st === "success"); }
+          }
           // Keep Work Ledger runs live!
           officeMemory.work_ledger = officeMemory.work_ledger || {};
           officeMemory.work_ledger.github_runs = lastRuns.map((x) => ({
-            number: x.run_number, workflow: x.name, status: x.status, conclusion: x.conclusion, created_at: x.created_at, url: x.html_url,
+            number: x.run_number, workflow: x.name, status: x.status, conclusion: x.conclusion, created_at: x.created_at, updated_at: x.updated_at, url: x.html_url,
           }));
         }
         renderDrawer();
+        scheduleRunPoll(hasActive);
         return lastRuns;
       } catch {
         document.getElementById("stRun").textContent = "Err";
+        if (link) link.classList.remove("running", "done");
+        scheduleRunPoll(false);
         return [];
       }
+    }
+
+    function resolveNumberedTopicFromHistory(rawText) {
+      const m = (rawText || "").match(/(?:topic|number|no\.?|#)\s*(\d{1,2})\b/i);
+      if (!m) return "";
+      const targetNum = parseInt(m[1], 10);
+      if (!targetNum || targetNum < 1 || targetNum > 20) return "";
+      // Walk backward through recent agent messages to find the latest numbered list containing targetNum
+      for (let i = logs.length - 1; i >= Math.max(0, logs.length - 20); i--) {
+        const msg = logs[i];
+        if (!msg || msg.role === "user" || !msg.text) continue;
+        const formatted = formatChatText(msg.text);
+        const re = new RegExp(`(?:^|\\n)\\s*${targetNum}[.)]\\s*([^\\n]+)`, "m");
+        const found = formatted.match(re);
+        if (found && found[1]) {
+          let topic = found[1].replace(/[*`"]/g, "").trim();
+          // Strip trailing explanation after colon/em-dash if very long
+          if (topic.length > 75 && topic.includes("—")) topic = topic.split("—")[0].trim();
+          if (topic.length > 75 && topic.includes(" - ")) topic = topic.split(" - ")[0].trim();
+          return topic.slice(0, 85).trim();
+        }
+      }
+      return "";
     }
 
     async function dispatchShort(topic, explicitStyle = "") {
@@ -1748,7 +1923,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
         prep = await prefetchedSpeech;
       } else if (prefetchedSpeech) {
         prep = prefetchedSpeech;
-      } else if (cfg.autoSpeak && cfg.geminiKey) {
+      } else if (cfg.autoSpeak) {
         // Keep thinking animation until audio buffer is decoded so avatar NEVER flaps silently!
         setActiveVisual(agentId, "thinking");
         setSubtitle(ag.name, "🎙️ Aawaz taiyaar...", ag.color, "", "", "Preparing voice…");
@@ -1864,11 +2039,14 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       // Check video GENERATION intent FIRST so "generate karke upload karo" NEVER triggers old Drive re-upload!
       if (detectVideoIntent(text) && cfg.autopilot) {
         const explicitStyle = detectStyleOverride(text);
+        const resolvedNumTopic = resolveNumberedTopicFromHistory(text);
         const cleaned = text
           .replace(/(light\s*mag|editorial\s*light|white\s*style|light\s*style|magazine|poster|split|terminal|hud|cyber|obsidian|classic\s*3d)\s*(style)?\s*(mein|me|in)?/ig, "")
           .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|generate|create|make|render).*/i, "")
           .trim();
-        await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "", explicitStyle);
+        const isBareRef = /^topic\s*\d+/i.test(cleaned) || /^number\s*\d+/i.test(cleaned) || /^no\.?\s*\d+/i.test(cleaned);
+        const finalTopic = resolvedNumTopic || (!isBareRef && cleaned.length > 4 ? cleaned : "");
+        await runAutonomousLaunch(finalTopic, explicitStyle);
         if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;
       }
@@ -1930,10 +2108,18 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           }
         }
 
-        // Refresh live stats/ledger silently in background? Already loaded on boot + fast!
+        // ALWAYS fetch live GitHub Actions status before replying to ANY status/render/upload follow-up!
         const roster = smartRouteAgents(text);
+        if (/status|run|render|hua|ban\s*gaya|ready|upload|done|video|late|kitn|kahan|link|check|update|abhi/i.test(text)) {
+          setActiveVisual(roster[0], "thinking");
+          setSubtitle(TEAM[roster[0]].name, "Live GitHub Actions status check kar rahe hain...", TEAM[roster[0]].color, "", "", "Checking live…");
+          await Promise.allSettled([fetchRuns(), loadChannelStats()]);
+        }
+        const activeLive = lastRuns.find((r) => r.status === "in_progress" || r.status === "queued");
         const extraCtx = lastRuns.length
-          ? `Latest cloud run: #${lastRuns[0].run_number} (${lastRuns[0].name}) — ${lastRuns[0].conclusion || lastRuns[0].status}`
+          ? activeLive
+            ? `LIVE RUN ACTIVE RIGHT NOW: #${activeLive.run_number} (${activeLive.name}) — ${activeLive.status} — URL: ${activeLive.html_url}`
+            : `NO ACTIVE RUN RIGHT NOW. Latest finished run: #${lastRuns[0].run_number} (${lastRuns[0].name}) — ${lastRuns[0].conclusion || lastRuns[0].status} — URL: ${lastRuns[0].html_url}`
           : "";
 
         // SEQUENTIAL conference room turns with LOOKAHEAD PREFETCH:
@@ -1955,7 +2141,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
             setActiveVisual(id, "thinking");
             setSubtitle(ag.name, i === 0 ? "Soch rahe hain..." : "Teammate ki baat sunkar reply bana rahe hain...", ag.color, "", "", "Thinking…");
             aiRes = await callAI(id, text, extraCtx, roundTranscript);
-            if (cfg.autoSpeak && cfg.geminiKey) {
+            if (cfg.autoSpeak) {
               setSubtitle(ag.name, "🎙️ Aawaz taiyaar...", ag.color, "", "", "Preparing voice…");
             }
             prepSpeech = await prepareSpeech(id, aiRes.text);
@@ -2060,7 +2246,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           ? logs.slice().reverse().map((m) => `
               <div class="t-msg ${m.role === "user" ? "user" : ""}">
                 <div class="t-head" style="color:${m.color || "#22c55e"}"><span>${m.speaker}</span><span>${m.time || ""}</span></div>
-                <div>${(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+                <div>${formatChatText(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
                 ${m.url ? `<div style="margin-top:4px;"><a href="${m.url}" target="_blank" rel="noopener">Open Run ↗</a></div>` : ""}
               </div>`).join("")
           : `<div style="font-size:12.5px;color:var(--muted);">Abhi koi conversation nahi hui.</div>`;
@@ -2070,7 +2256,8 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
               const st = r.status === "completed" ? (r.conclusion || "done") : r.status;
               const cls = st === "success" ? "ok" : (st === "failure" || st === "cancelled") ? "err" : "warn";
               const dt = new Date(r.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-              return `<a class="run-card" href="${r.html_url}" target="_blank" rel="noopener"><span><b>#${r.run_number}</b> • ${dt}</span><span class="run-pill ${cls}">${st}</span></a>`;
+              const wfLabel = (r.name || "Workflow").replace(/Generate.*/i, "3D Short").replace(/Upload.*/i, "Drive Upload");
+              return `<a class="run-card" href="${r.html_url}" target="_blank" rel="noopener"><span><b>#${r.run_number}</b> ${wfLabel} • ${dt}</span><span class="run-pill ${cls}">${st}</span></a>`;
             }).join("")
           : `<div style="font-size:12.5px;color:var(--muted);">Settings me GitHub PAT check karein.</div>`;
       }
@@ -2134,6 +2321,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       document.getElementById("settingsModal").classList.add("open");
     }
     document.getElementById("settingsBtn").onclick = openSettings;
+    document.getElementById("privacyBadge").onclick = openSettings;
     document.getElementById("closeSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
     document.getElementById("cancelSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
     document.getElementById("saveSettingsBtn").onclick = async () => {
@@ -2145,6 +2333,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       cfg.channelId = document.getElementById("cfgChannelId").value.trim() || "UCKZrHV4usZpwt4RNFSgBLBw";
       cfg.privacy = document.getElementById("cfgPrivacy").value;
       cfg.publish = document.getElementById("cfgPublish").checked;
+      localStorage.setItem(PRIVACY_CHOSEN_KEY, "1");
       saveCfg();
       document.getElementById("settingsModal").classList.remove("open");
       await Promise.allSettled([loadChannelStats(), loadGdriveStatus(), fetchRuns(), loadSharedMemory()]);

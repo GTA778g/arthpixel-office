@@ -1,5 +1,5 @@
 {
-  "updated_at_ist": "2026-12-29 14:49 IST",
+  "updated_at_ist": "2026-12-30 11:32 IST",
   "books_folder_id": "1n3DwmXC1Vc2ATxkIPRW7UlEUqvx62kbU",
   "books_folder_url": "https://drive.google.com/drive/folders/1n3DwmXC1Vc2ATxkIPRW7UlEUqvx62kbU",
   "shorts_folder_id": "1bsaCY1orIR88exSDEhB63Az0ZyLval6h",
@@ -8,17 +8,18 @@
   "cloud_folder_url": "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g",
   "total_books": 20,
   "videos_per_book": 10,
-  "total_videos_generated": 2,
+  "total_videos_generated": 3,
   "active_book": {
     "book_number": 1,
     "title": "nifty bank nifty option trading strategies candlesticks patterns",
     "filename": "nifty_bank_nifty_option_trading_strategies_candlesticks_patterns.pdf",
     "pages": 54,
-    "videos_done": 2,
+    "videos_done": 3,
     "videos_target": 10,
     "used_topics": [
       "BankNifty Breakout Retest Strategy: Fake Breakout Se Bacho",
-      "Nifty 15 Min Opening Range Breakout (ORB) Setup Explained"
+      "Nifty 15 Min Opening Range Breakout (ORB) Setup Explained",
+      "Long Trade Setup"
     ]
   },
   "completed_books": [],
@@ -27,7 +28,7 @@
       "book_number": 1,
       "title": "nifty bank nifty option trading strategies candlesticks patterns",
       "filename": "nifty_bank_nifty_option_trading_strategies_candlesticks_patterns.pdf",
-      "videos_done": 2,
+      "videos_done": 3,
       "videos_target": 10,
       "status": "active"
     },

@@ -745,6 +745,14 @@
           <option value="Aoede">Aoede (F)</option>
           <option value="Charon">Charon (M)</option>
         </select>
+        <select class="voice-mini" id="videoStyleSelect" title="Video Visual Style">
+          <option value="auto">Auto Style</option>
+          <option value="editorial_light">Light Mag</option>
+          <option value="poster_bold">Poster Bold</option>
+          <option value="split_deck">Split Deck</option>
+          <option value="terminal_hud">Terminal HUD</option>
+          <option value="obsidian_3d">Obsidian 3D</option>
+        </select>
         <button class="send-btn" id="sendBtn">Send ➤</button>
       </div>
     </div>
@@ -1692,14 +1700,16 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       }
     }
 
-    async function dispatchShort(topic) {
+    async function dispatchShort(topic, explicitStyle = "") {
       const url = `https://github.com/${cfg.repo}/actions/workflows/${cfg.wf}`;
       if (!cfg.pat) return { ok: false, url, msg: "Settings me GitHub PAT (Actions: Read & Write) add karein!" };
       const voice = document.getElementById("ttsVoiceSelect").value || "auto";
+      const styleEl = document.getElementById("videoStyleSelect");
+      const style = explicitStyle || (styleEl ? styleEl.value : "auto") || "auto";
       const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.wf}/dispatches`, {
         method: "POST",
         headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic: topic || "", voice, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic: topic || "", voice, style, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
       }, 10000);
       if (r.status === 204 || r.ok) {
         setTimeout(() => { fetchRuns(); loadGdriveStatus(); }, 3500);
@@ -1708,7 +1718,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           ? `Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books} (${gdriveStatus.active_book.videos_done + 1}/${gdriveStatus.active_book.videos_target})`
           : "Active Book";
         const label = topic ? `"${topic}"` : `next fresh topic from ${bookHint}`;
-        return { ok: true, url, msg: `Done Boss! ${label} (${voice}, fresh 3D theme!) GitHub Actions par start ho gaya. Drive save + YouTube upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
+        return { ok: true, url, msg: `Done Boss! ${label} (${voice}, style=${style}) GitHub Actions par start ho gaya. Drive save + YouTube upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
       }
       return { ok: false, url, msg: `Trigger failed (HTTP ${r.status}). PAT permission check karein.` };
     }
@@ -1797,7 +1807,17 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       return ["maya"];
     }
 
-    async function runAutonomousLaunch(explicitTopic = "") {
+    function detectStyleOverride(txt) {
+      const l = (txt || "").toLowerCase();
+      if (/light\s*mag|editorial\s*light|white\s*style|light\s*style|magazine/.test(l)) return "editorial_light";
+      if (/poster/.test(l)) return "poster_bold";
+      if (/split/.test(l)) return "split_deck";
+      if (/terminal|hud|cyber/.test(l)) return "terminal_hud";
+      if (/obsidian|classic\s*3d/.test(l)) return "obsidian_3d";
+      return "";
+    }
+
+    async function runAutonomousLaunch(explicitTopic = "", explicitStyle = "") {
       if (busy) return;
       busy = true;
       try {
@@ -1814,8 +1834,9 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           "",
           "Auto Launch"
         );
-        await agentSpeakTurn("kavya", `Is video ke liye naya 3D theme, caption style, aur 9:16 Shorts thumbnail ready hoga!`, "", "Auto Launch");
-        const res = await dispatchShort(explicitTopic || "");
+        const chosenStyle = explicitStyle || (document.getElementById("videoStyleSelect")?.value || "auto");
+        await agentSpeakTurn("kavya", `Is video ke liye style="${chosenStyle}", kinetic mask title, aur 9:16 Shorts thumbnail ready hoga!`, "", "Auto Launch");
+        const res = await dispatchShort(explicitTopic || "", chosenStyle);
         const directDrive = gdriveStatus?.cloud_shorts_folder_url || "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g";
         await agentSpeakTurn("rohan", res.ok ? `${res.msg} (~7 min mein Drive folder mein aa jayega!)` : res.msg, res.ok ? directDrive : res.url, "Cloud Trigger");
         toast(res.ok ? "🚀 Fresh 3D Short Rendering!" : "Check GitHub PAT in Settings");
@@ -1835,17 +1856,19 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       if (recognition && listening) { try { recognition.stop(); } catch {} }
 
       if (text === "AUTO_LAUNCH") {
-        await runAutonomousLaunch("");
+        await runAutonomousLaunch("", "");
         if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;
       }
 
       // Check video GENERATION intent FIRST so "generate karke upload karo" NEVER triggers old Drive re-upload!
       if (detectVideoIntent(text) && cfg.autopilot) {
+        const explicitStyle = detectStyleOverride(text);
         const cleaned = text
-          .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|generate|create|make|render).*/i, "")
+          .replace(/(light\s*mag|editorial\s*light|white\s*style|light\s*style|magazine|poster|split|terminal|hud|cyber|obsidian|classic\s*3d)\s*(style)?\s*(mein|me|in)?/ig, "")
+          .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|generate|create|make|render).*/i, "")
           .trim();
-        await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "");
+        await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "", explicitStyle);
         if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;
       }

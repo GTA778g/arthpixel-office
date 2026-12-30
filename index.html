@@ -1357,31 +1357,87 @@
       return bytes.buffer;
     }
 
+    const CF_VOICE_URL = "https://arthpixel-voice.global-balika.workers.dev/tts";
+    const CF_VOICE_MAP = {
+      maya: "asteria",
+      kavya: "luna",
+      rohan: "orion",
+      arjun: "arcas",
+    };
+
+    async function fetchCloudflareTtsBuf(agentId, spokenText) {
+      if (!spokenText) return { buf: null, speaker: "", err: "empty" };
+      const speaker = CF_VOICE_MAP[agentId] || "asteria";
+      try {
+        const r = await fetchTimeout(
+          CF_VOICE_URL,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: spokenText, speaker }),
+          },
+          10000
+        );
+        if (!r.ok) return { buf: null, speaker, err: `CF HTTP ${r.status}` };
+        const arrBuf = await r.arrayBuffer();
+        if (!arrBuf || arrBuf.byteLength < 1000) return { buf: null, speaker, err: "CF empty" };
+        return { buf: arrBuf, speaker, err: "" };
+      } catch (err) {
+        return { buf: null, speaker, err: err.name === "AbortError" ? "CF timeout" : "CF net" };
+      }
+    }
+
+    function arrayBufferToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
     async function prepareSpeech(agentId, text) {
       const clean = cleanForVoice(text);
       if (!clean || !cfg.autoSpeak) {
         return { mode: "silent", clean, audioBuf: null, b64: "", badge: "", err: "" };
       }
       const ag = TEAM[agentId] || TEAM.maya;
-      if (!cfg.geminiKey) {
-        return { mode: "fallback", clean, audioBuf: null, b64: "", badge: "🤖 Add Gemini Key", err: "No key" };
-      }
-      const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
-      if (!res.b64) {
-        return { mode: "fallback", clean, audioBuf: null, b64: "", badge: `🤖 TTS ${res.err}`, err: res.err };
-      }
-      // Pre-decode WAV into memory BEFORE revealing text so audio starts on frame 0!
       const ctx = ensureAudioCtx();
-      if (ctx) {
-        try {
-          if (ctx.state === "suspended") await ctx.resume().catch(() => {});
-          const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(res.b64));
-          return { mode: "buffer", clean, audioBuf, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
-        } catch (err) {
-          console.warn("AudioContext pre-decode fallback:", err);
+
+      // Tier 1: Gemini 3.8 Flash TTS (best Hindi/Hinglish!)
+      let gemErr = "No key";
+      if (cfg.geminiKey) {
+        const res = await fetchGeminiTtsWav(ag.ttsVoice || "Kore", clean);
+        if (res.b64) {
+          if (ctx) {
+            try {
+              if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+              const audioBuf = await ctx.decodeAudioData(b64ToArrayBuffer(res.b64));
+              return { mode: "buffer", clean, audioBuf, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
+            } catch (err) {
+              console.warn("AudioContext Gemini pre-decode fallback:", err);
+            }
+          }
+          return { mode: "blob", clean, audioBuf: null, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
         }
+        gemErr = res.err || "err";
       }
-      return { mode: "blob", clean, audioBuf: null, b64: res.b64, badge: `🎙️ ${ag.ttsVoice}`, err: "" };
+
+      // Tier 2: FREE Cloudflare Workers AI Neural Voice (@cf/deepgram/aura-2-en — zero robotic voice!)
+      const cf = await fetchCloudflareTtsBuf(agentId, clean);
+      if (cf.buf) {
+        const b64 = arrayBufferToB64(cf.buf.slice(0));
+        if (ctx) {
+          try {
+            if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+            const audioBuf = await ctx.decodeAudioData(cf.buf.slice(0));
+            return { mode: "buffer", clean, audioBuf, b64, badge: `☁️ ${cf.speaker}`, err: "" };
+          } catch (err) {
+            console.warn("AudioContext CF decode fallback:", err);
+          }
+        }
+        return { mode: "blob", clean, audioBuf: null, b64, badge: `☁️ ${cf.speaker}`, err: "" };
+      }
+
+      return { mode: "fallback", clean, audioBuf: null, b64: "", badge: `🤖 ${gemErr}/${cf.err}`, err: gemErr };
     }
 
     async function playWavBase64(b64, preDecodedBuf = null) {
@@ -1405,9 +1461,12 @@
           console.warn("AudioContext decode fallback:", err);
         }
       }
-      // 2. Fallback: Blob URL HTMLAudioElement
+      // 2. Fallback: Blob URL HTMLAudioElement (auto-detect WAV vs MP3!)
       try {
-        const blobUrl = URL.createObjectURL(new Blob([b64ToArrayBuffer(b64)], { type: "audio/wav" }));
+        const ab = b64ToArrayBuffer(b64);
+        const hdr = new Uint8Array(ab.slice(0, 4));
+        const isWav = hdr[0] === 0x52 && hdr[1] === 0x49 && hdr[2] === 0x46 && hdr[3] === 0x46;
+        const blobUrl = URL.createObjectURL(new Blob([ab], { type: isWav ? "audio/wav" : "audio/mpeg" }));
         return await new Promise((resolve) => {
           const audio = new Audio(blobUrl);
           activeTtsAudio = audio;
@@ -1687,14 +1746,21 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
 
     function detectVideoIntent(txt) {
       const l = txt.toLowerCase();
-      if (/upload\s*(kar|karo|kardo|kar do|now|to yt|to youtube)/.test(l)) return false;
+      if (txt === "UPLOAD_LATEST_DRIVE") return false;
       if (/plan|report|idea|thumb|status|list|stats|topic|konsi book|kitne video/.test(l) && !/(short|video|वीडियो|reel)\s*(banao|बनाओ|generate|create|make|render)/.test(l)) return false;
-      return ["short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao", "reel banao", "khud banao", "खुद बनाओ", "generate short", "make short", "start render"].some((k) => l.includes(k));
+      return [
+        "short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao",
+        "reel banao", "khud banao", "खुद बनाओ", "generate short", "generate video",
+        "make short", "make video", "create video", "create short", "start render",
+        "video generate", "short generate", "naya video", "new video", "new short",
+      ].some((k) => l.includes(k));
     }
 
     function detectUploadIntent(txt) {
       const l = txt.toLowerCase();
       if (txt === "UPLOAD_LATEST_DRIVE") return true;
+      // Never hijack a request that asks to GENERATE/CREATE/BANAO a new video!
+      if (detectVideoIntent(txt)) return false;
       return /upload\s*(kar|karo|kardo|kar do|to youtube|to yt)|youtube\s*(par|pe)\s*(daal|upload)/.test(l);
     }
 
@@ -1736,16 +1802,17 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
         await agentSpeakTurn(
           "arjun",
           explicitTopic
-            ? `Topic locked hai: "${explicitTopic}"!`
+            ? `Topic locked hai: "${explicitTopic}"! Duplicate guard check ke saath render hoga.`
             : ab
             ? `Book #${ab.book_number}/${gdriveStatus.total_books} "${ab.title}" se agla naya topic (#${ab.videos_done + 1}/${ab.videos_target}) pick kar raha hoon — zero repeat!`
             : "Active PDF book se agla fresh unique topic pick kar raha hoon!",
           "",
           "Auto Launch"
         );
-        await agentSpeakTurn("kavya", `Is video ke liye bilkul naya 3D color theme, caption style, aur camera angle rotate kiya hai!`, "", "Auto Launch");
+        await agentSpeakTurn("kavya", `Is video ke liye naya 3D theme, caption style, aur 9:16 Shorts thumbnail ready hoga!`, "", "Auto Launch");
         const res = await dispatchShort(explicitTopic || "");
-        await agentSpeakTurn("rohan", res.msg, res.url, "Cloud Trigger");
+        const directDrive = gdriveStatus?.cloud_shorts_folder_url || "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g";
+        await agentSpeakTurn("rohan", res.ok ? `${res.msg} (~7 min mein Drive folder mein aa jayega!)` : res.msg, res.ok ? directDrive : res.url, "Cloud Trigger");
         toast(res.ok ? "🚀 Fresh 3D Short Rendering!" : "Check GitHub PAT in Settings");
       } finally {
         setActiveVisual("none");
@@ -1768,6 +1835,16 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
         return;
       }
 
+      // Check video GENERATION intent FIRST so "generate karke upload karo" NEVER triggers old Drive re-upload!
+      if (detectVideoIntent(text) && cfg.autopilot) {
+        const cleaned = text
+          .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|generate|create|make|render).*/i, "")
+          .trim();
+        await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "");
+        if (liveCallMode) setTimeout(startListeningSafe, 350);
+        return;
+      }
+
       if (detectUploadIntent(text)) {
         busy = true;
         pushLog("You", "user", text === "UPLOAD_LATEST_DRIVE" ? "Latest Google Drive video YouTube par upload karo!" : text);
@@ -1784,15 +1861,6 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
         return;
       }
 
-      if (detectVideoIntent(text) && cfg.autopilot) {
-        const cleaned = text
-          .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|generate|create|make|render).*/i, "")
-          .trim();
-        await runAutonomousLaunch(cleaned.length > 4 ? cleaned : "");
-        if (liveCallMode) setTimeout(startListeningSafe, 350);
-        return;
-      }
-
       busy = true;
       pushLog("You", "user", text);
       try {
@@ -1805,8 +1873,9 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
             const doneBooks = (gdriveStatus.completed_books || []).length;
             const remBooks = Math.max(0, gdriveStatus.total_books - doneBooks);
             const drvCount = (gdriveStatus.shorts_videos || []).length;
-            const ans = `Boss, abhi Book #${ab.book_number}/${gdriveStatus.total_books} chal rahi hai: "${ab.title}" (${ab.videos_done}/${ab.videos_target} videos done). 10 videos poore hote hi automatically next book par jump hoga! Completed books: ${doneBooks}, Bachi hui PDFs: ${remBooks}. Drive ke 'YouTube Shorts' folder mein abhi ${drvCount} videos ready hain.`;
-            await agentSpeakTurn("arjun", ans, gdriveStatus.shorts_folder_url || "", "Drive Live");
+            const cloudUrl = gdriveStatus.cloud_shorts_folder_url || "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g";
+            const ans = `Boss, abhi Book #${ab.book_number}/${gdriveStatus.total_books} chal rahi hai: "${ab.title}" (${ab.videos_done}/${ab.videos_target} videos done, zero repeat lock!). Completed books: ${doneBooks}, Bachi hui PDFs: ${remBooks}. Cloud videos 'ArthPixel YouTube Shorts' folder mein save hote hain (${drvCount}+ ready) — Open button se seedha dekhein!`;
+            await agentSpeakTurn("arjun", ans, cloudUrl, "Drive Live");
             return;
           }
         }

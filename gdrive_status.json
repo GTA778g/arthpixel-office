@@ -14,12 +14,13 @@
     "title": "nifty bank nifty option trading strategies candlesticks patterns",
     "filename": "nifty_bank_nifty_option_trading_strategies_candlesticks_patterns.pdf",
     "pages": 54,
-    "videos_done": 3,
+    "videos_done": 4,
     "videos_target": 10,
     "used_topics": [
       "BankNifty Breakout Retest Strategy: Fake Breakout Se Bacho",
       "Nifty 15 Min Opening Range Breakout (ORB) Setup Explained",
-      "Long Trade Setup"
+      "Long Trade Setup",
+      "Bullish Engulfing Pattern: BankNifty Options Long Strategy"
     ]
   },
   "completed_books": [],
@@ -198,5 +199,6 @@
       "size_mb": 12.49,
       "modified": "2026-12-29T08:45:02.090Z"
     }
-  ]
+  ],
+  "cloud_shorts_folder_url": "https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g"
 }

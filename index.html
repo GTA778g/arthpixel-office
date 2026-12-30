@@ -825,11 +825,12 @@
 
   <script>
     const STRICT_LANG_RULE = `CRITICAL RULES:
-1. Reply ONLY in simple, warm, natural HINGLISH (Hindi written in English/Roman letters, e.g., "Hi Boss! Bataiye aaj kya plan hai?"). NEVER use Chinese, Japanese, Arabic, Cyrillic, or garbage symbols.
+1. Reply ONLY in simple, warm, natural ROMAN HINGLISH (Hindi written strictly in English/ABC letters, e.g., "Hi Boss! Bataiye aaj kya plan hai?"). NEVER use Devanagari script (like अटक), Chinese, Japanese, Arabic, Cyrillic, or garbage symbols.
 2. Answer EXACTLY what the Boss just asked! If they say "Hi"/"Hello", greet them naturally FIRST — do NOT dump channel stats unless they asked for stats.
-3. If the Boss asks for a list (like "5 topics batao", "thumbnail ideas", or "ab tak kitne videos edit kiye"), GIVE THE COMPLETE NUMBERED LIST clearly (up to ~150 words). For casual chat or simple questions, keep it crisp (1-3 sentences).
+3. If the Boss asks for a list (like "5 topics batao", "thumbnail ideas", or "ab tak kitne videos edit kiye"), GIVE THE COMPLETE NUMBERED LIST clearly (up to ~130 words). For casual chat or simple questions, keep it crisp (1-2 sentences — faster voice!).
 4. You HEAR all teammates in this conference room! If a teammate just spoke right before you, acknowledge or build on what they said naturally by name.
-5. Never invent fake numbers — rely ONLY on the LIVE YOUTUBE STATS, GOOGLE DRIVE BOOK QUEUE, and WORK LEDGER context provided below.`;
+5. NEVER lie or invent fake background work! Do NOT claim "Rohan manually fix kar raha hai", "abhi push kar raha hai", or "video render ho raha hai" unless "Active Workflow Running NOW" explicitly says YES in the context below. If NO run is active, tell Boss honestly and offer to tap Auto Launch (🚀) to start a fresh 3D Short right now.
+6. Never invent fake numbers — rely ONLY on the LIVE YOUTUBE STATS, GOOGLE DRIVE BOOK QUEUE, and WORK LEDGER context provided below.`;
 
     const TEAM = {
       maya: {
@@ -1181,11 +1182,17 @@
       const wl = officeMemory?.work_ledger || {};
       const edited = wl.edited_videos || [];
       const uploads = wl.youtube_uploads_by_team || [];
+      const activeRun = lastRuns.find((r) => r.status === "in_progress" || r.status === "queued");
+      const activeRunLine = activeRun
+        ? `YES — #${activeRun.run_number} "${activeRun.name}" (${activeRun.status}) URL: ${activeRun.html_url}`
+        : "NO (no video is rendering right now — be honest, do NOT pretend it is!)";
       const runSummary = lastRuns.length
         ? lastRuns.slice(0, 5).map((r) => `#${r.run_number} ${r.name}: ${r.status === "completed" ? r.conclusion : r.status}`).join(" | ")
         : (wl.github_runs || []).slice(0, 5).map((r) => `#${r.number} ${r.workflow}: ${r.conclusion || r.status}`).join(" | ") || "None";
 
       const ledgerTxt = `\n\nOFFICE WORK LEDGER (SHARED MEMORY ACROSS PHONE & PC):
+- Active Workflow Running NOW: ${activeRunLine}
+- Direct Cloud Drive Folder (ArthPixel YouTube Shorts): https://drive.google.com/drive/folders/1FbKxGM3zDTgTU5VedJS6bmDKN6faRC-g
 - Total 3D PRO 60s Shorts edited by Rohan so far: ${Math.max(wl.total_videos_edited_3d || 0, edited.length)}
 - Old basic slides videos deleted: ${wl.total_old_basic_videos_deleted || 6}
 - Edited 3D Videos List: ${edited.map((v, i) => `${i + 1}) ${v.name} — "${v.topic}" (${v.duration_sec}s, Drive=${v.drive_saved ? "YES" : "NO"}, YT=${v.youtube_uploaded ? "YES" : "NO"})`).join("; ") || "None yet"}
@@ -1282,11 +1289,12 @@
       const cleaned = (text || "")
         .replace(/[*`#_]/g, "")
         .replace(/https?:\/\/\S+/g, "")
+        .replace(/[\u0900-\u097F]+/g, "")
         .replace(/[🚀📊💡⬆️📚💾🔄☁️🎉✅⚠️🔴📞🎙️🤖]/g, "")
         .replace(/\s+/g, " ")
         .trim();
-      if (cleaned.length <= 220) return cleaned;
-      return cleaned.slice(0, 215).replace(/\s+\S*$/, "") + ".";
+      if (cleaned.length <= 145) return cleaned;
+      return cleaned.slice(0, 140).replace(/\s+\S*$/, "") + ".";
     }
 
     // Unlock Web Audio immediately on any user touch/click/key so playback never stalls
@@ -1294,57 +1302,59 @@
       document.addEventListener(evt, () => ensureAudioCtx(), { passive: true, once: false });
     });
 
+    let geminiTtsCooldownUntil = 0;
+
     async function fetchGeminiTtsWav(voice, spokenText) {
       if (!cfg.geminiKey || !spokenText) return { b64: "", err: "No Gemini key" };
       const cacheKey = `${voice}|${spokenText}`;
       if (ttsAudioCache.has(cacheKey)) return { b64: ttsAudioCache.get(cacheKey), err: "" };
+      if (Date.now() < geminiTtsCooldownUntil) return { b64: "", err: "429 cooldown" };
 
       let lastErr = "";
-      // Up to 2 tries with fast retry on transient 429/503 bursts
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const r = await fetchTimeout(
-            "https://generativelanguage.googleapis.com/v1beta/interactions",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
-              body: JSON.stringify({
-                model: "gemini-3.8-flash-tts",
-                input: [{ type: "user_input", content: [{ type: "text", text: spokenText }] }],
-                response_format: { type: "audio" },
-                generation_config: { speech_config: [{ voice }] },
-              }),
-            },
-            9500
-          );
-          if (r.ok) {
-            const d = await r.json();
-            let b64 = "";
-            if (Array.isArray(d?.steps)) {
-              for (const s of d.steps) {
-                if (s.type === "model_output") {
-                  for (const c of s.content || []) {
-                    if (c.type === "audio" && c.data) { b64 = c.data; break; }
-                  }
+      try {
+        const r = await fetchTimeout(
+          "https://generativelanguage.googleapis.com/v1beta/interactions",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
+            body: JSON.stringify({
+              model: "gemini-3.8-flash-tts",
+              input: [{ type: "user_input", content: [{ type: "text", text: spokenText }] }],
+              response_format: { type: "audio" },
+              generation_config: { speech_config: [{ voice }] },
+            }),
+          },
+          8000
+        );
+        if (r.ok) {
+          const d = await r.json();
+          let b64 = "";
+          if (Array.isArray(d?.steps)) {
+            for (const s of d.steps) {
+              if (s.type === "model_output") {
+                for (const c of s.content || []) {
+                  if (c.type === "audio" && c.data) { b64 = c.data; break; }
                 }
               }
             }
-            if (b64) {
-              if (ttsAudioCache.size >= 24) {
-                ttsAudioCache.delete(ttsAudioCache.keys().next().value);
-              }
-              ttsAudioCache.set(cacheKey, b64);
-              return { b64, err: "" };
-            }
-            lastErr = "empty audio";
-          } else {
-            lastErr = `HTTP ${r.status}`;
-            if (r.status === 401 || r.status === 403) break;
           }
-        } catch (err) {
-          lastErr = err.name === "AbortError" ? "timeout" : "net err";
+          if (b64) {
+            if (ttsAudioCache.size >= 24) {
+              ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+            }
+            ttsAudioCache.set(cacheKey, b64);
+            return { b64, err: "" };
+          }
+          lastErr = "empty audio";
+        } else {
+          lastErr = `HTTP ${r.status}`;
+          if (r.status === 429) {
+            // Skip Gemini TTS for 120s and jump straight to fast Cloudflare neural voice!
+            geminiTtsCooldownUntil = Date.now() + 120000;
+          }
         }
-        if (attempt === 0) await new Promise((r) => setTimeout(r, 500));
+      } catch (err) {
+        lastErr = err.name === "AbortError" ? "timeout" : "net err";
       }
       return { b64: "", err: lastErr };
     }
@@ -1376,7 +1386,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: spokenText, speaker }),
           },
-          10000
+          22000
         );
         if (!r.ok) return { buf: null, speaker, err: `CF HTTP ${r.status}` };
         const arrBuf = await r.arrayBuffer();
@@ -1747,13 +1757,8 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
     function detectVideoIntent(txt) {
       const l = txt.toLowerCase();
       if (txt === "UPLOAD_LATEST_DRIVE") return false;
-      if (/plan|report|idea|thumb|status|list|stats|topic|konsi book|kitne video/.test(l) && !/(short|video|वीडियो|reel)\s*(banao|बनाओ|generate|create|make|render)/.test(l)) return false;
-      return [
-        "short बनाओ", "video बनाओ", "वीडियो बनाओ", "short banao", "video banao",
-        "reel banao", "khud banao", "खुद बनाओ", "generate short", "generate video",
-        "make short", "make video", "create video", "create short", "start render",
-        "video generate", "short generate", "naya video", "new video", "new short",
-      ].some((k) => l.includes(k));
+      if (/plan|report|idea|thumb|status|list|stats|topic|konsi book|kitne video|kyun|kaise|kya hua|nahi bana/.test(l) && !/(short|video|वीडियो|reel)\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|generate|create|make|render)/.test(l)) return false;
+      return /(short|video|वीडियो|reel)\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|bnado|banado|generate|create|make|render|start)|(generate|create|make|render)\s*(ek|a|new|naya)?\s*(3d|60s)?\s*(youtube)?\s*(short|video|reel)|(khud|खुद)\s*(banao|बनाओ|bana\s*do)/.test(l);
     }
 
     function detectUploadIntent(txt) {

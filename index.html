@@ -1235,7 +1235,20 @@
 - Recent GitHub Actions Runs: ${runSummary}
 - Key Notes: ${(wl.notes || []).join(" | ")}`;
 
-      return chTxt + gdTxt + ledgerTxt;
+      const gp = officeMemory?.growth_plan_1k || {};
+      const an = officeMemory?.analytics_90d || {};
+      const cb = officeMemory?.channel_branding || {};
+      const growthTxt = `\n\n1,000 SUBSCRIBERS GROWTH PLAN & REAL ANALYTICS (ALL EMPLOYEES MUST FOLLOW!):
+- Goal: ${gp.target || "1,000 Subscribers in 60-90 days"}
+- Milestones: 30d=${gp.milestones?.days_1_30 || "100 subs"} | 60d=${gp.milestones?.days_31_60 || "350-500 subs"} | 90d=${gp.milestones?.days_61_90 || "1,000+ subs"}
+- 28d Analytics: ${an.views_28d || 1310} views, ${an.avg_view_duration_sec || 46}s AVD (~${an.retention_pct_approx || 76}% retention), Traffic: Shorts=${an.traffic_split?.SHORTS_FEED || "75.2%"}, Search=${an.traffic_split?.YT_SEARCH || "22.0%"}
+- Top Winners (DOUBLE DOWN): ${(an.top_winners || [{ title: "Chandelier Exit Trailing SL", views: 961 }, { title: "ABCD Pattern + Fibonacci", views: 372, subs: 3 }, { title: "Consolidation Breakout 50SMA/15EMA", views: 204 }]).map((w) => `${w.title} (${w.views}v${w.subs ? ", +" + w.subs + "s" : ""})`).join(" | ")}
+- AVOID (DO NOT MAKE): ${(an.avoid_patterns || ["Abstract theory/mindset", "Obscure foreign author names", "Duplicate consecutive topics", "Weak CTA (fix 0.10% like rate!)"]).join(" | ")}
+- Daily 3x IST Slot Strategy: 12:30 PM Patterns | 5:30 PM Risk & Trailing SL | 8:30 PM Breakout & EMA Setups
+- Channel Branding LIVE: 2560x1440 custom banner=${cb.banner_updated ? "LIVE" : "pending"}, Hindi SEO About & keywords=LIVE, ${(cb.playlists || []).length || 5} Topic Playlists LIVE (59 videos organized!)
+- Auto Comment Reply: ${gp.auto_comment_reply || "ACTIVE every 6h via comment_reply.yml"} | Skills Installed: ${gp.installed_skills_count || 24}`;
+
+      return chTxt + gdTxt + growthTxt + ledgerTxt;
     }
 
     function formatChatText(text) {
@@ -2045,7 +2058,8 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
           .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|generate|create|make|render).*/i, "")
           .trim();
         const isBareRef = /^topic\s*\d+/i.test(cleaned) || /^number\s*\d+/i.test(cleaned) || /^no\.?\s*\d+/i.test(cleaned);
-        const finalTopic = resolvedNumTopic || (!isBareRef && cleaned.length > 4 ? cleaned : "");
+        const hasTradingWord = /nifty|bank|option|call|put|straddle|strangle|theta|breakout|retest|orb|range|expansion|candle|hammer|doji|engulf|flag|fib|abcd|ema|sma|rsi|macd|vwap|atr|chandelier|trailing|stop\s*loss|\bsl\b|risk|reward|scalp|intraday|swing|trend|revers|support|resist|volume|gap|expir|hedg|condor|wick|pinbar|inside|star|diverg|cross|consolid|chart|pattern|price|action|profit|oi|vix|fii|dii/i.test(cleaned);
+        const finalTopic = resolvedNumTopic || (!isBareRef && hasTradingWord && cleaned.length > 5 ? cleaned : "");
         await runAutonomousLaunch(finalTopic, explicitStyle);
         if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;

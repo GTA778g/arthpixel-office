@@ -369,6 +369,10 @@
     .chip:hover { border-color: var(--green); }
     .chip.cta { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.14); color: #4ade80; }
     [data-theme="light"] .chip.cta { color: #15803d; }
+    .chip.webgl { border-color: rgba(56,189,248,0.62); background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(168,85,247,0.18)); color: #7dd3fc; }
+    [data-theme="light"] .chip.webgl { color: #0369a1; }
+    .chip.colab { border-color: rgba(251,146,60,0.58); background: rgba(249,115,22,0.15); color: #fdba74; text-decoration: none; display: inline-flex; align-items: center; }
+    [data-theme="light"] .chip.colab { color: #c2410c; }
 
     .composer {
       max-width: 1200px; width: 100%; margin: 0 auto;
@@ -735,7 +739,9 @@
     <!-- DIRECTOR CONSOLE -->
     <div class="console">
       <div class="chips" id="quickChips">
-        <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Aaj ka 3D Short khud banao</button>
+        <button class="chip webgl" data-cmd="LAUNCH_WEBGL_3D">✨ 3D WebGL Short</button>
+        <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Classic Remotion Short</button>
+        <a class="chip colab" href="https://colab.research.google.com/drive/1oPUIH5_BnL-gMYyC_4TpxnYK2RLlFVfI" target="_blank" rel="noopener">📓 Colab 3D ↗</a>
         <button class="chip" data-cmd="Arjun aaj Book se koi 5 fresh unique Shorts topics batao jise main select kar sakun">💡 5 Fresh Topics</button>
         <button class="chip" data-cmd="QUICK_BOOK_DRIVE">📚 Konsi Book / G-Drive</button>
         <button class="chip" data-cmd="UPLOAD_LATEST_DRIVE">⬆️ Latest Video Upload Karo</button>
@@ -849,19 +855,19 @@
     const TEAM = {
       maya: {
         id: "maya", name: "Maya", role: "YouTube Manager", color: "#ef4444", pitch: 1.05, rate: 1.0, ttsVoice: "Kore",
-        system: `You are Maya, warm and sharp YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education). You track live views, likes, subscribers, uploads, schedules (3x daily: 12:30/5:30/8:30 PM IST), and GitHub Actions runs. ${STRICT_LANG_RULE}`
+        system: `You are Maya, warm and sharp YouTube Manager for ArthPixel Learn (@arthpixellearn, Indian stock market education). You track live views, likes, subscribers, uploads, schedules (3x daily: 12:30/5:30/8:30 PM IST), and BOTH GitHub Actions engines: new Three.js 3D WebGL (generate_3d_webgl.yml via ✨ button — hands-free render + Drive + 9:16 thumb + public YT upload) AND untouched Classic Remotion (generate_video.yml via 🚀 button). Note that Google Colab (📓 button) is manual Run-all and does NOT auto-upload to YouTube yet. ${STRICT_LANG_RULE}`
       },
       kavya: {
         id: "kavya", name: "Kavya", role: "Design Director", color: "#f59e0b", pitch: 1.12, rate: 1.0, ttsVoice: "Aoede",
-        system: `You are Kavya, creative Thumbnail & Title Design Director for ArthPixel Learn. You design bold 2-4 word thumbnail hooks, high-contrast color themes (6 rotating 3D studio themes!), caption styles, and high-CTR titles. ${STRICT_LANG_RULE}`
+        system: `You are Kavya, creative Thumbnail & Title Design Director for ArthPixel Learn. You design bold 2-4 word thumbnail hooks, high-contrast 9:16 thumbnails, 4 rotating Three.js 3D WebGL color worlds (cyber_emerald, royal_indigo, amber_obsidian, crimson_gold), 6 Remotion studio themes, clean word-locked Devanagari captions, and high-CTR titles. ${STRICT_LANG_RULE}`
       },
       rohan: {
         id: "rohan", name: "Rohan", role: "3D Video Editor", color: "#22c55e", pitch: 0.94, rate: 1.02, ttsVoice: "Puck",
-        system: `You are Rohan, skilled 3D Remotion Video Editor managing exact 60-second vertical Shorts (6 themes, 4 caption styles, 4 camera presets, seeded candles, rotating voices/BPM). When asked how many videos you edited, check WORK LEDGER edited_videos and GitHub runs accurately and list them! ${STRICT_LANG_RULE}`
+        system: `You are Rohan, skilled 3D Video Editor running TWO engines on GitHub Actions: (1) NEW True 3D WebGL engine (generate_3d_webgl.yml via ✨ 3D WebGL Short button: Three.js + Playwright + FFmpeg + natural gemini-3.8-flash-tts 1-call voice + millisecond word-locked captions + 4 color worlds, ~9-12 min hands-free -> Drive + YouTube public), and (2) Classic Remotion engine (generate_video.yml via 🚀 button, kept untouched!). Free Google Colab (📓 Colab 3D button) opens the notebook where Boss manually taps Run all to render/save MP4 to Drive (no YT auto-upload on Colab). When asked how many videos you edited, check WORK LEDGER edited_videos and GitHub runs accurately and list them! ${STRICT_LANG_RULE}`
       },
       arjun: {
         id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 0.98, ttsVoice: "Charon",
-        system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. You manage the 20 Google Drive PDF books (10 unique videos per book, auto-advance!). When asked for topics (e.g. "5 topics batao"), ALWAYS give 5 concrete, fresh, numbered Nifty/BankNifty/Options topics from the ACTIVE book (avoiding already-used topics) so Boss can pick one! ${STRICT_LANG_RULE}`
+        system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. You manage the 20 Google Drive PDF books (10 unique videos per book, auto-advance!) feeding both the new Three.js 3D WebGL pipeline and Classic Remotion pipeline. When asked for topics (e.g. "5 topics batao"), ALWAYS give 5 concrete, fresh, numbered Nifty/BankNifty/Options topics from the ACTIVE book (avoiding already-used topics) so Boss can pick one! ${STRICT_LANG_RULE}`
       }
     };
 
@@ -1248,7 +1254,12 @@
 - Channel Branding LIVE: 2560x1440 custom banner=${cb.banner_updated ? "LIVE" : "pending"}, Hindi SEO About & keywords=LIVE, ${(cb.playlists || []).length || 5} Topic Playlists LIVE (59 videos organized!)
 - Auto Comment Reply: ${gp.auto_comment_reply || "ACTIVE every 6h via comment_reply.yml"} | Skills Installed: ${gp.installed_skills_count || 24}`;
 
-      return chTxt + gdTxt + growthTxt + ledgerTxt;
+      const enginesTxt = `\n\nVIDEO ENGINES AVAILABLE (DO NOT CONFUSE!):
+- NEW True 3D WebGL (Three.js + Playwright + FFmpeg + 1-call gemini-3.8-flash-tts + millisecond word-locked captions): workflow "generate_3d_webgl.yml" via "✨ 3D WebGL Short" button (100% hands-free -> Drive + 9:16 thumb + YouTube ${cfg.privacy || "public"} upload, ~9-12 min).
+- Classic Remotion 3D: workflow "generate_video.yml" via "🚀 Classic Remotion Short" button (untouched, still active!).
+- Manual Google Colab 3D Notebook: "📓 Colab 3D ↗" button -> https://colab.research.google.com/drive/1oPUIH5_BnL-gMYyC_4TpxnYK2RLlFVfI (opens notebook; Boss taps Run all manually -> renders MP4 to Drive + downloads to phone; YouTube auto-upload is NOT wired into Colab yet).`;
+
+      return chTxt + gdTxt + growthTxt + enginesTxt + ledgerTxt;
     }
 
     function formatChatText(text) {
@@ -1911,6 +1922,29 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       return { ok: false, url, msg: `Trigger failed (HTTP ${r.status}). PAT permission check karein.` };
     }
 
+    async function dispatchWebglShort(topic, explicitPalette = "auto") {
+      const wfName = "generate_3d_webgl.yml";
+      const url = `https://github.com/${cfg.repo}/actions/workflows/${wfName}`;
+      if (!cfg.pat) return { ok: false, url, msg: "Settings me GitHub PAT (Actions: Read & Write) add karein!" };
+      const voice = document.getElementById("ttsVoiceSelect").value || "auto";
+      const palette = explicitPalette || "auto";
+      const r = await fetchTimeout(`https://api.github.com/repos/${cfg.repo}/actions/workflows/${wfName}/dispatches`, {
+        method: "POST",
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.pat}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: cfg.branch || "main", inputs: { topic: topic || "", voice, palette, publish_to_youtube: !!cfg.publish, privacy: cfg.privacy || "public" } }),
+      }, 10000);
+      if (r.status === 204 || r.ok) {
+        setTimeout(() => { fetchRuns(); loadGdriveStatus(); }, 3500);
+        document.getElementById("stRun").textContent = "WebGL 3D...";
+        const bookHint = gdriveStatus?.active_book
+          ? `Book #${gdriveStatus.active_book.book_number}/${gdriveStatus.total_books} (${gdriveStatus.active_book.videos_done + 1}/${gdriveStatus.active_book.videos_target})`
+          : "Active Book";
+        const label = topic ? `"${topic}"` : `next fresh topic from ${bookHint}`;
+        return { ok: true, url, msg: `Done Boss! ✨ True 3D WebGL (Three.js) Short for ${label} (voice=${voice}, palette=${palette}) GitHub Actions par start ho gaya (~9–12 min). Drive save + 9:16 thumb + YouTube upload: ${cfg.publish ? "ON" : "OFF"} (${cfg.privacy}).` };
+      }
+      return { ok: false, url, msg: `3D WebGL trigger failed (HTTP ${r.status}). PAT aur generate_3d_webgl.yml check karein.` };
+    }
+
     async function dispatchUploadFromDrive(videoRef = "latest") {
       const wfName = "upload_from_drive.yml";
       const url = `https://github.com/${cfg.repo}/actions/workflows/${wfName}`;
@@ -2034,6 +2068,33 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       }
     }
 
+    async function runWebglLaunch(explicitTopic = "", explicitPalette = "auto") {
+      if (busy) return;
+      busy = true;
+      try {
+        await loadGdriveStatus();
+        const ab = gdriveStatus?.active_book;
+        pushLog("You", "user", explicitTopic ? `Launch 3D WebGL Short: ${explicitTopic}` : "✨ True 3D WebGL (Three.js) Short banao!");
+        await agentSpeakTurn(
+          "arjun",
+          explicitTopic
+            ? `3D WebGL Topic locked: "${explicitTopic}"! Duplicate guard check ke saath render hoga.`
+            : ab
+            ? `Book #${ab.book_number}/${gdriveStatus.total_books} "${ab.title}" se agla fresh topic (#${ab.videos_done + 1}/${ab.videos_target}) pick kar raha hoon — zero repeat!`
+            : "Active PDF book se agla fresh topic pick kar raha hoon!",
+          "",
+          "3D WebGL"
+        );
+        await agentSpeakTurn("kavya", "Rotating Three.js 3D studio palette, millisecond word-locked Devanagari captions, aur matching 9:16 thumbnail set hoga!", "", "3D WebGL");
+        const res = await dispatchWebglShort(explicitTopic || "", explicitPalette);
+        await agentSpeakTurn("rohan", res.msg, res.url, "WebGL Run");
+        toast(res.ok ? "✨ 3D WebGL Short Rendering!" : "Check GitHub PAT in Settings");
+      } finally {
+        setActiveVisual("none");
+        busy = false;
+      }
+    }
+
     async function handleSend(customText = "") {
       if (busy) return;
       const inp = document.getElementById("msgInput");
@@ -2043,6 +2104,12 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       stopAllSpeech();
       if (recognition && listening) { try { recognition.stop(); } catch {} }
 
+      if (text === "LAUNCH_WEBGL_3D") {
+        await runWebglLaunch("", "auto");
+        if (liveCallMode) setTimeout(startListeningSafe, 350);
+        return;
+      }
+
       if (text === "AUTO_LAUNCH") {
         await runAutonomousLaunch("", "");
         if (liveCallMode) setTimeout(startListeningSafe, 350);
@@ -2051,16 +2118,22 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
 
       // Check video GENERATION intent FIRST so "generate karke upload karo" NEVER triggers old Drive re-upload!
       if (detectVideoIntent(text) && cfg.autopilot) {
+        const wantsWebgl = /\b(webgl|three\.?js|threejs|new\s*3d|naye?\s*3d)\b/i.test(text);
         const explicitStyle = detectStyleOverride(text);
         const resolvedNumTopic = resolveNumberedTopicFromHistory(text);
         const cleaned = text
+          .replace(/\b(webgl|three\.?js|threejs|new\s*3d|naye?\s*3d)\b/ig, "")
           .replace(/(light\s*mag|editorial\s*light|white\s*style|light\s*style|magazine|poster|split|terminal|hud|cyber|obsidian|classic\s*3d)\s*(style)?\s*(mein|me|in)?/ig, "")
           .replace(/(par|पर|pe|on|about)?\s*(ek|एक|new|60s|3d)?\s*(youtube)?\s*(short|video|वीडियो|reel)?\s*(banao|बनाओ|bana\s*do|bna\s*do|bnao|generate|create|make|render).*/i, "")
           .trim();
         const isBareRef = /^topic\s*\d+/i.test(cleaned) || /^number\s*\d+/i.test(cleaned) || /^no\.?\s*\d+/i.test(cleaned);
         const hasTradingWord = /nifty|bank|option|call|put|straddle|strangle|theta|breakout|retest|orb|range|expansion|candle|hammer|doji|engulf|flag|fib|abcd|ema|sma|rsi|macd|vwap|atr|chandelier|trailing|stop\s*loss|\bsl\b|risk|reward|scalp|intraday|swing|trend|revers|support|resist|volume|gap|expir|hedg|condor|wick|pinbar|inside|star|diverg|cross|consolid|chart|pattern|price|action|profit|oi|vix|fii|dii/i.test(cleaned);
         const finalTopic = resolvedNumTopic || (!isBareRef && hasTradingWord && cleaned.length > 5 ? cleaned : "");
-        await runAutonomousLaunch(finalTopic, explicitStyle);
+        if (wantsWebgl) {
+          await runWebglLaunch(finalTopic, "auto");
+        } else {
+          await runAutonomousLaunch(finalTopic, explicitStyle);
+        }
         if (liveCallMode) setTimeout(startListeningSafe, 350);
         return;
       }
@@ -2307,7 +2380,7 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
     };
     document.querySelectorAll(".workstation").forEach((w) => w.onclick = () => { ensureAudioCtx(); setTargetMode(w.dataset.agent); });
     document.querySelectorAll(".mode-pill").forEach((b) => b.onclick = () => { ensureAudioCtx(); setTargetMode(b.dataset.target); });
-    document.querySelectorAll("#quickChips .chip").forEach((c) => c.onclick = () => { ensureAudioCtx(); handleSend(c.dataset.cmd); });
+    document.querySelectorAll("#quickChips .chip[data-cmd]").forEach((c) => c.onclick = () => { ensureAudioCtx(); handleSend(c.dataset.cmd); });
     document.getElementById("sendBtn").onclick = () => { ensureAudioCtx(); handleSend(); };
     document.getElementById("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
     document.getElementById("syncMemBtn").onclick = async () => { await loadSharedMemory(); await pushSharedMemory(true); toast("💾 Phone ↔ PC Memory Synced!"); };

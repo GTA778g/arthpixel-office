@@ -147,6 +147,7 @@
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 11px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--input-bg);
+      color: var(--text);
       font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
     }
     .stat-chip b { color: var(--green); font-weight: 800; }
@@ -201,21 +202,93 @@
       flex: 1;
       min-height: 0;
     }
-    .char-3d-slot {
+    .pixar-frame {
       width: 100%;
-      aspect-ratio: 1 / 1.02;
-      min-height: 128px;
-      max-height: 220px;
+      aspect-ratio: 1 / 1;
+      max-width: 215px;
+      margin: 0 auto;
       position: relative;
-      border-radius: 18px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 18%, #10192b), #0b1220 74%);
+      border: 1.5px solid color-mix(in srgb, var(--accent) 34%, rgba(255,255,255,0.08));
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+      transform-style: preserve-3d;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.24s ease;
+      animation: pxBreathe 4.6s ease-in-out infinite;
     }
-    #studio3dCanvas {
-      position: fixed;
+    .workstation:nth-child(2) .pixar-frame { animation-delay: -1.1s; }
+    .workstation:nth-child(3) .pixar-frame { animation-delay: -2.2s; }
+    .workstation:nth-child(4) .pixar-frame { animation-delay: -3.1s; }
+    .workstation:nth-child(5) .pixar-frame { animation-delay: -0.6s; }
+    .pixar-frame .px-img {
+      position: absolute;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      z-index: 12;
+      user-select: none;
+    }
+    .pixar-frame .px-idle { opacity: 1; transform: scale(1.01); }
+    .pixar-frame .px-research { opacity: 0; transform: scale(1.05); }
+    .pixar-frame .px-screen-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 52% 96%, color-mix(in srgb, var(--accent) 42%, #38bdf8) 0%, transparent 62%);
+      opacity: 0;
+      transition: opacity 0.36s ease;
+      mix-blend-mode: screen;
+    }
+    .pixar-frame .px-blink {
+      position: absolute;
+      left: 0; right: 0; top: 30%; height: 22%;
+      background: radial-gradient(ellipse at 50% 50%, rgba(11,18,32,0.55) 0%, transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.08s ease;
+    }
+    .pixar-frame.blinking .px-blink { opacity: 1; }
+    .pixar-frame .px-rim {
+      position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      box-shadow: inset 0 0 28px color-mix(in srgb, var(--accent) 26%, transparent);
+      opacity: 0.45; transition: opacity 0.3s ease;
+    }
+    /* THINKING / RESEARCHING ON LAPTOP STATE */
+    .workstation.thinking .pixar-frame {
+      border-color: var(--accent);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 45%, transparent), 0 14px 30px rgba(0,0,0,0.5);
+      animation: pxType 0.55s ease-in-out infinite alternate;
+    }
+    .workstation.thinking .pixar-frame .px-idle { opacity: 0; transform: scale(0.98); }
+    .workstation.thinking .pixar-frame .px-research { opacity: 1; transform: scale(1.0); }
+    .workstation.thinking .pixar-frame .px-screen-glow { opacity: 0.85; animation: pxScreenPulse 1.3s ease-in-out infinite alternate; }
+    /* SPEAKING STATE */
+    .workstation.speaking .pixar-frame {
+      border-color: var(--accent);
+      box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 60%, transparent), 0 16px 36px rgba(0,0,0,0.52);
+      animation: pxSpeakBounce 0.38s ease-in-out infinite alternate;
+    }
+    .workstation.speaking .pixar-frame .px-rim { opacity: 1; }
+    .workstation.speaking .pixar-frame .px-idle { transform: scale(1.03); }
+    @keyframes pxBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.012); }
+    }
+    @keyframes pxType {
+      0% { transform: translateY(1px) rotate(-0.5deg); }
+      100% { transform: translateY(-2px) rotate(0.5deg); }
+    }
+    @keyframes pxSpeakBounce {
+      0% { transform: translateY(-2px) scale(1.01); }
+      100% { transform: translateY(-6px) scale(1.032); }
+    }
+    @keyframes pxScreenPulse {
+      0% { opacity: 0.55; }
+      100% { opacity: 0.95; }
     }
 
     .workstation {
@@ -486,67 +559,80 @@
       .hud-top { justify-content: space-between; }
     }
     @media (max-width: 900px) {
+      .stats-bar {
+        justify-content: center;
+        padding: 5px 8px;
+        gap: 5px;
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+      .stat-chip { font-size: 10px; padding: 3px 8px; }
+      .stat-link { font-size: 10px; padding: 3px 7px; }
 
-      .stats-bar { justify-content: flex-start; padding: 6px 10px; gap: 7px; }
-      .stat-chip { font-size: 10.5px; padding: 4px 9px; }
-
-      .office-stage { overflow-y: auto; justify-content: flex-start; }
-      .office-window { height: 100%; left: 0; right: 0; border: none; opacity: 0.4; }
+      .office-stage { overflow-y: auto; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+      .office-window { height: 100%; left: 0; right: 0; border: none; opacity: 0.3; }
       .speech-bubble { display: none !important; } /* Use crisp mobile spotlight card instead */
 
       .office-floor {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding: 12px 10px 6px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        padding: 8px 8px 4px;
         flex: 0 0 auto;
         align-items: stretch;
       }
       .workstation {
         background: var(--surface);
         border: 1.5px solid var(--border);
-        border-radius: 16px;
-        padding: 8px 6px 6px;
+        border-radius: 14px;
+        padding: 5px 5px 4px;
       }
+      .workstation:nth-child(4) { grid-column: auto; }
       .workstation:nth-child(5) {
-        grid-column: 1 / -1;
-        max-width: 62%;
-        margin: 0 auto;
+        grid-column: span 2;
+        max-width: 100%;
         width: 100%;
       }
+      .workstation:nth-child(5) .char-stage { max-width: 104px; }
       .workstation.speaking {
         border-color: var(--accent);
-        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 38%, transparent);
-        transform: scale(1.02);
+        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 44%, transparent);
+        transform: scale(1.015);
       }
-      .char-stage { max-width: 112px; margin: 0 auto; }
-      .desk-surface { height: 26px; width: 100%; margin-top: -6px; border-radius: 8px; }
-      .plate-name { font-size: 11px; }
+      .char-stage { width: 100%; max-width: 98px; margin: 0 auto; }
+      .pixar-frame { border-radius: 14px; max-width: 100%; }
+      .desk-surface { height: 22px; width: 100%; margin-top: 4px; border-radius: 7px; }
+      .desk-plate { padding: 2px 6px; }
+      .plate-name { font-size: 10.5px; }
       .plate-role { display: none; }
-      .waveform { right: -4px; top: 18%; transform: scale(0.75); }
+      .waveform { right: 1px; top: 8%; transform: scale(0.65); }
 
-      /* Big readable mobile active speaker spotlight bubble */
+      /* Big readable mobile active speaker spotlight bubble — FULLY ABOVE CONSOLE! */
       .mobile-spotlight {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        margin: 6px 10px 8px;
-        padding: 11px 13px;
+        margin: 8px 10px 6px;
+        padding: 10px 12px;
         border-radius: 14px;
         background: var(--surface-solid);
         border: 1.5px solid var(--green);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.34);
         position: relative;
         z-index: 20;
+        flex-shrink: 0;
       }
-      .ms-head { font-size: 11px; font-weight: 800; color: var(--green); display: flex; justify-content: space-between; }
-      .ms-text { font-size: 13px; line-height: 1.52; color: var(--text); white-space: pre-line; word-break: break-word; text-align: left; }
+      .ms-head { font-size: 11px; font-weight: 800; color: var(--green); display: flex; justify-content: space-between; gap: 8px; }
+      .ms-text { font-size: 12.5px; line-height: 1.48; color: var(--text); white-space: pre-line; word-break: break-word; overflow-wrap: anywhere; text-align: left; }
 
-      .conference-table { justify-content: flex-start; height: 40px; padding: 0 10px; }
+      .conference-table { justify-content: center; flex-wrap: wrap; min-height: 40px; padding: 4px 10px; gap: 5px; flex-shrink: 0; }
       .subtitle-bar { display: none; } /* Replaced cleanly by mobile-spotlight */
       .voice-mini { display: none; }
-      .console { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
-      .send-btn { padding: 0 13px; font-size: 12.5px; }
-      .mic-btn { width: 42px; height: 42px; }
+      .console { padding: 7px 10px calc(10px + env(safe-area-inset-bottom)); gap: 6px; }
+      .chips { padding-right: 10px; }
+      .composer { padding: 5px 7px; gap: 6px; }
+      .msg-input { min-width: 0; font-size: 13px; padding: 0 5px; }
+      .send-btn { padding: 0 12px; font-size: 12px; flex-shrink: 0; }
+      .mic-btn { width: 40px; height: 40px; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -611,7 +697,7 @@
         </div>
       </div>
 
-      <!-- 5 MUSE-STYLE 3D ANIMATED AI EMPLOYEES (1 shared WebGL renderer!) -->
+      <!-- 5 PIXAR / MUSE-AI STYLE SOFT-MATTE 3D AVATARS (Idle + Glowing Laptop Research Pose!) -->
       <div class="office-floor">
         <!-- MAYA -->
         <div class="workstation" data-agent="maya" style="--accent:#ef4444;">
@@ -620,7 +706,11 @@
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <div class="char-3d-slot" data-3d-agent="maya"></div>
+            <div class="pixar-frame" data-px="maya">
+              <img class="px-img px-idle" src="assets/avatars/maya_idle.webp" alt="Maya YouTube Manager" loading="eager" />
+              <img class="px-img px-research" src="assets/avatars/maya_research.webp" alt="Maya researching on laptop" loading="eager" />
+              <div class="px-screen-glow"></div><div class="px-blink"></div><div class="px-rim"></div>
+            </div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Maya</span><span class="plate-role">YouTube Manager</span></div></div>
         </div>
@@ -632,7 +722,11 @@
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <div class="char-3d-slot" data-3d-agent="kavya"></div>
+            <div class="pixar-frame" data-px="kavya">
+              <img class="px-img px-idle" src="assets/avatars/kavya_idle.webp" alt="Kavya Design Director" loading="eager" />
+              <img class="px-img px-research" src="assets/avatars/kavya_research.webp" alt="Kavya designing on tablet" loading="eager" />
+              <div class="px-screen-glow"></div><div class="px-blink"></div><div class="px-rim"></div>
+            </div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Kavya</span><span class="plate-role">Design Director</span></div></div>
         </div>
@@ -644,7 +738,11 @@
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <div class="char-3d-slot" data-3d-agent="rohan"></div>
+            <div class="pixar-frame" data-px="rohan">
+              <img class="px-img px-idle" src="assets/avatars/rohan_idle.webp" alt="Rohan 3D Video Editor" loading="eager" />
+              <img class="px-img px-research" src="assets/avatars/rohan_research.webp" alt="Rohan editing on laptop" loading="eager" />
+              <div class="px-screen-glow"></div><div class="px-blink"></div><div class="px-rim"></div>
+            </div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Rohan</span><span class="plate-role">3D Video Editor</span></div></div>
         </div>
@@ -656,19 +754,27 @@
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <div class="char-3d-slot" data-3d-agent="arjun"></div>
+            <div class="pixar-frame" data-px="arjun">
+              <img class="px-img px-idle" src="assets/avatars/arjun_idle.webp" alt="Arjun Research Analyst" loading="eager" />
+              <img class="px-img px-research" src="assets/avatars/arjun_research.webp" alt="Arjun analyzing on laptop" loading="eager" />
+              <div class="px-screen-glow"></div><div class="px-blink"></div><div class="px-rim"></div>
+            </div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Arjun</span><span class="plate-role">Research & Growth</span></div></div>
         </div>
 
-        <!-- VIKRAM (NEW 5TH EMPLOYEE: QA & SAFE-ZONE REVIEWER) -->
+        <!-- VIKRAM (5TH EMPLOYEE: QA & SAFE-ZONE REVIEWER) -->
         <div class="workstation" data-agent="vikram" style="--accent:#a855f7;">
           <div class="think-badge">Scanning QA…</div>
           <div class="speech-bubble" id="bubble-vikram">Main har rendered video scan karke hi upload approve karta hoon!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <div class="char-3d-slot" data-3d-agent="vikram"></div>
+            <div class="pixar-frame" data-px="vikram">
+              <img class="px-img px-idle" src="assets/avatars/vikram_idle.webp" alt="Vikram QA Reviewer" loading="eager" />
+              <img class="px-img px-research" src="assets/avatars/vikram_research.webp" alt="Vikram inspecting video on laptop" loading="eager" />
+              <div class="px-screen-glow"></div><div class="px-blink"></div><div class="px-rim"></div>
+            </div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Vikram</span><span class="plate-role">QA Reviewer</span></div></div>
         </div>
@@ -2419,235 +2525,32 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
     fetchRuns();
     loadSharedMemory();
   </script>
-  <!-- SINGLE-CONTEXT THREE.JS MUSE-AI-STYLE 3D AVATAR STUDIO -->
-  <canvas id="studio3dCanvas"></canvas>
-  <script type="module">
-    try {
-      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-      const canvas = document.getElementById("studio3dCanvas");
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setScissorTest(true);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
-
-      const SPECS = {
-        maya:   { accent: 0xef4444, body: 0x991b1b, skin: 0xf4c29a, hair: 0x1e1314, acc: "headset" },
-        kavya:  { accent: 0xf59e0b, body: 0xb45309, skin: 0xf6c7a1, hair: 0x2a1a16, acc: "beret" },
-        rohan:  { accent: 0x22c55e, body: 0x15803d, skin: 0xecb98f, hair: 0x171717, acc: "phones" },
-        arjun:  { accent: 0x38bdf8, body: 0x0369a1, skin: 0xf0be95, hair: 0x1c1917, acc: "glasses" },
-        vikram: { accent: 0xa855f7, body: 0x6d28d9, skin: 0xebb78b, hair: 0x111827, acc: "visor" },
-      };
-
-      const rigs = {};
-      Object.entries(SPECS).forEach(([id, sp], idx) => {
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-        cam.position.set(0, 1.35, 5.2);
-        cam.lookAt(0, 0.95, 0);
-
-        scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
-        const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 5, 5); scene.add(key);
-        const rim = new THREE.PointLight(sp.accent, 6.5, 10); rim.position.set(-2.2, 2.2, 2.0); scene.add(rim);
-
-        const root = new THREE.Group();
-        scene.add(root);
-
-        // Soft glowing base halo disc
-        const disc = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.15, 1.25, 0.1, 32),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: sp.accent, emissiveIntensity: 0.25, roughness: 0.3, metalness: 0.65 })
-        );
-        disc.position.y = -0.35; root.add(disc);
-
-        // Rounded Muse-style torso
-        const torso = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.62, 0.62, 10, 20),
-          new THREE.MeshStandardMaterial({ color: sp.body, emissive: sp.accent, emissiveIntensity: 0.12, roughness: 0.32, metalness: 0.18 })
-        );
-        torso.position.y = 0.42; root.add(torso);
-        // Sleek white collar badge
-        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 10, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
-        collar.rotation.x = Math.PI / 2 - 0.15; collar.position.set(0, 0.98, 0.06); root.add(collar);
-
-        // Head group (nods, tilts, looks at laptop while thinking!)
-        const headG = new THREE.Group(); headG.position.y = 1.56; root.add(headG);
-        const head = new THREE.Mesh(
-          new THREE.SphereGeometry(0.56, 28, 24),
-          new THREE.MeshStandardMaterial({ color: sp.skin, roughness: 0.42, metalness: 0.05 })
-        );
-        head.scale.set(1.0, 1.04, 0.95); headG.add(head);
-
-        // Stylized sculpted hair cap
-        const hair = new THREE.Mesh(
-          new THREE.SphereGeometry(0.585, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
-          new THREE.MeshStandardMaterial({ color: sp.hair, roughness: 0.5 })
-        );
-        hair.position.set(0, 0.06, -0.05); hair.rotation.x = -0.18; headG.add(hair);
-
-        // Expressive glossy visor/eyes plate (Muse-AI signature look!)
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const eyeGlow = new THREE.MeshBasicMaterial({ color: sp.accent });
-        const eyeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.06, 6, 12), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-        eyeL.position.set(-0.2, 0.04, 0.49);
-        const eyeR = eyeL.clone(); eyeR.position.x = 0.2;
-        const shineL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); shineL.position.set(-0.18, 0.08, 0.545);
-        const shineR = shineL.clone(); shineR.position.x = 0.22;
-        headG.add(eyeL, eyeR, shineL, shineR);
-
-        // Animated glowing mouth bar for speech
-        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.06), eyeGlow);
-        mouth.position.set(0, -0.18, 0.51); headG.add(mouth);
-
-        // Unique Signature Accessories per Employee
-        let scannerBeam = null;
-        if (sp.acc === "headset") {
-          const band = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.045, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 }));
-          headG.add(band);
-          const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.8 }));
-          mic.rotation.z = 1.1; mic.position.set(0.38, -0.22, 0.35); headG.add(mic);
-        } else if (sp.acc === "beret") {
-          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.18, 24), new THREE.MeshStandardMaterial({ color: sp.accent, roughness: 0.4 }));
-          beret.position.set(-0.08, 0.52, -0.02); beret.rotation.z = 0.2; headG.add(beret);
-        } else if (sp.acc === "phones") {
-          const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-          const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 16), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.5 }));
-          earL.rotation.z = Math.PI / 2; earL.position.set(-0.58, 0.02, 0);
-          const earR = earL.clone(); earR.position.x = 0.58;
-          headG.add(band, earL, earR);
-        } else if (sp.acc === "glasses") {
-          const gL = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.026, 8, 20), new THREE.MeshBasicMaterial({ color: sp.accent }));
-          gL.position.set(-0.2, 0.04, 0.52);
-          const gR = gL.clone(); gR.position.x = 0.2;
-          const br = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: sp.accent }));
-          br.position.set(0, 0.04, 0.52);
-          headG.add(gL, gR, br);
-        } else if (sp.acc === "visor") {
-          const vis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 0.18), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.7, transparent: true, opacity: 0.65 }));
-          vis.position.set(0, 0.06, 0.48); headG.add(vis);
+  <!-- PIXAR / MUSE-AI AVATAR MICRO-ANIMATIONS (BLINK + 3D PARALLAX) -->
+  <script>
+    (function () {
+      const frames = [...document.querySelectorAll('.pixar-frame')];
+      frames.forEach((fr, i) => {
+        // Random natural eye-blink pulse overlay every 3.5–6.5s
+        const loopBlink = () => {
+          fr.classList.add('blinking');
+          setTimeout(() => fr.classList.remove('blinking'), 140);
+          setTimeout(loopBlink, 3400 + Math.random() * 3200 + i * 250);
+        };
+        setTimeout(loopBlink, 1200 + i * 700);
+        // Subtle 3D tilt parallax on desktop pointer hover
+        const card = fr.closest('.workstation');
+        if (card) {
+          card.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            const r = fr.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(1, r.width);
+            const dy = (e.clientY - (r.top + r.height / 2)) / Math.max(1, r.height);
+            fr.style.transform = `perspective(680px) rotateY(${(dx * 10).toFixed(1)}deg) rotateX(${(-dy * 8).toFixed(1)}deg) translateY(-4px)`;
+          });
+          card.addEventListener('pointerleave', () => { fr.style.transform = ''; });
         }
-
-        // Articulated Arms + Hands
-        const armMat = new THREE.MeshStandardMaterial({ color: sp.body, roughness: 0.35 });
-        const handMat = new THREE.MeshStandardMaterial({ color: sp.skin, roughness: 0.45 });
-        const armL = new THREE.Group(); armL.position.set(-0.72, 0.76, 0.08);
-        const armLM = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.42, 6, 12), armMat); armLM.position.y = -0.22;
-        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), handMat); handL.position.y = -0.46;
-        armL.add(armLM, handL); root.add(armL);
-        const armR = armL.clone(); armR.position.x = 0.72; root.add(armR);
-
-        // Muse-AI Researching OPEN 3D LAPTOP (pops up smoothly when thinking/researching!)
-        const laptopG = new THREE.Group(); laptopG.position.set(0, 0.05, 0.88);
-        const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.72), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 }));
-        const lid = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.76, 0.05), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.25 }));
-        lid.position.set(0, 0.36, -0.34); lid.rotation.x = 0.22;
-        const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.64), new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0.9 }));
-        screen.position.set(0, 0.36, -0.31); screen.rotation.x = 0.22;
-        // Back glow logo facing viewer
-        const backGlow = new THREE.Mesh(new THREE.CircleGeometry(0.14, 16), new THREE.MeshBasicMaterial({ color: sp.accent, side: THREE.DoubleSide }));
-        backGlow.position.set(0, 0.36, -0.375);
-        laptopG.add(base, lid, screen, backGlow);
-        laptopG.scale.setScalar(0.01);
-        root.add(laptopG);
-
-        // Vikram's floating 9:16 mini phone safe-zone scanner holo!
-        let qaFrame = null;
-        if (id === "vikram") {
-          qaFrame = new THREE.Group(); qaFrame.position.set(1.05, 1.45, 0.45);
-          const phone = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.82, 0.04), new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true }));
-          scannerBeam = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          qaFrame.add(phone, scannerBeam);
-          root.add(qaFrame);
-        }
-
-        // Speaking Sound-Wave Halo Ring
-        const waveRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 10, 40), new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0 }));
-        waveRing.position.y = 1.52; root.add(waveRing);
-
-        rigs[id] = { scene, cam, root, headG, eyeL, eyeR, mouth, armL, armR, laptopG, waveRing, rim, qaFrame, scannerBeam, phase: idx * 1.37, lapPop: 0.01 };
       });
-
-      function resizeCanvas() {
-        const w = window.innerWidth, h = window.innerHeight;
-        if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
-          renderer.setSize(w, h, false);
-        }
-      }
-
-      const slots = [...document.querySelectorAll(".char-3d-slot")];
-      function animate(ms) {
-        const t = ms * 0.001;
-        resizeCanvas();
-        const viewH = window.innerHeight;
-        renderer.setScissorTest(false);
-        renderer.setClearColor(0x000000, 0);
-        renderer.clear();
-        renderer.setScissorTest(true);
-
-        const stMap = window.__OFFICE_AGENT_STATE || {};
-        for (const el of slots) {
-          const id = el.dataset["3dAgent"];
-          const rig = rigs[id];
-          if (!rig) continue;
-          const r = el.getBoundingClientRect();
-          if (r.width < 10 || r.height < 10 || r.bottom < 0 || r.top > viewH) continue;
-
-          const mode = stMap[id] || "idle";
-          const ph = t + rig.phase;
-          const thinking = mode === "thinking";
-          const speaking = mode === "speaking";
-
-          // Muse-AI style breathing, blinking & posture!
-          rig.root.position.y = Math.sin(ph * 1.9) * 0.05;
-          rig.root.rotation.y = thinking ? Math.sin(ph * 1.4) * 0.12 : Math.sin(ph * 0.7) * 0.18;
-          const blink = (Math.sin(ph * 0.85) > 0.985) ? 0.12 : 1.0;
-          rig.eyeL.scale.y = blink; rig.eyeR.scale.y = blink;
-
-          // Pull up glowing OPEN 3D LAPTOP & type when thinking/researching!
-          const targetLap = thinking ? 1.02 : (speaking ? 0.42 : 0.01);
-          rig.lapPop += (targetLap - rig.lapPop) * 0.12;
-          rig.laptopG.visible = rig.lapPop > 0.05;
-          rig.laptopG.scale.setScalar(rig.lapPop);
-          if (thinking) {
-            rig.headG.rotation.x = 0.24 + Math.sin(ph * 3.0) * 0.04;
-            rig.armL.rotation.x = -0.95 + Math.sin(ph * 18) * 0.12;
-            rig.armR.rotation.x = -0.95 + Math.cos(ph * 18) * 0.12;
-          } else if (speaking) {
-            rig.headG.rotation.x = Math.sin(ph * 8.5) * 0.09;
-            rig.armL.rotation.x = -0.35 + Math.sin(ph * 5) * 0.18;
-            rig.armR.rotation.x = -0.45 + Math.cos(ph * 5) * 0.18;
-          } else {
-            rig.headG.rotation.x = Math.sin(ph * 1.1) * 0.04;
-            rig.armL.rotation.x = -0.15 + Math.sin(ph * 1.4) * 0.04;
-            rig.armR.rotation.x = -0.15 + Math.cos(ph * 1.4) * 0.04;
-          }
-
-          // Speaking waveform mouth & glowing sound ring
-          rig.mouth.scale.y = speaking ? (1.0 + Math.abs(Math.sin(ph * 16)) * 2.8) : 0.65;
-          rig.waveRing.material.opacity = speaking ? (0.45 + Math.sin(ph * 10) * 0.3) : (thinking ? 0.22 : 0.0);
-          rig.waveRing.scale.setScalar(speaking ? (1.05 + Math.sin(ph * 8) * 0.14) : 1.0);
-          rig.rim.intensity = speaking ? 10.5 : (thinking ? 8.5 : 5.2);
-
-          // Vikram QA sweeping scanner laser beam!
-          if (rig.scannerBeam) {
-            rig.qaFrame.rotation.y = Math.sin(ph * 1.2) * 0.35;
-            rig.scannerBeam.position.y = Math.sin(ph * (thinking ? 5.5 : 2.1)) * 0.34;
-          }
-
-          const yBottom = viewH - r.bottom;
-          rig.cam.aspect = r.width / r.height;
-          rig.cam.updateProjectionMatrix();
-          renderer.setViewport(r.left, yBottom, r.width, r.height);
-          renderer.setScissor(r.left, yBottom, r.width, r.height);
-          renderer.render(rig.scene, rig.cam);
-        }
-        requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
-      console.log("✅ Muse-style 3D Office Studio active (5 employees, 1 WebGL context)");
-    } catch (e) {
-      console.warn("3D Office fallback:", e);
-    }
+    })();
   </script>
 </body>
 </html>

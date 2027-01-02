@@ -195,11 +195,27 @@
       width: 100%; max-width: 1440px; margin: 0 auto;
       padding: 16px 20px 0;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
       align-items: end;
       flex: 1;
       min-height: 0;
+    }
+    .char-3d-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      min-height: 128px;
+      max-height: 220px;
+      position: relative;
+      border-radius: 18px;
+    }
+    #studio3dCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 12;
     }
 
     .workstation {
@@ -491,6 +507,12 @@
         border-radius: 16px;
         padding: 8px 6px 6px;
       }
+      .workstation:nth-child(5) {
+        grid-column: 1 / -1;
+        max-width: 62%;
+        margin: 0 auto;
+        width: 100%;
+      }
       .workstation.speaking {
         border-color: var(--accent);
         box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 38%, transparent);
@@ -589,129 +611,66 @@
         </div>
       </div>
 
-      <!-- 4 ANIMATED ILLUSTRATED EMPLOYEES -->
+      <!-- 5 MUSE-STYLE 3D ANIMATED AI EMPLOYEES (1 shared WebGL renderer!) -->
       <div class="office-floor">
         <!-- MAYA -->
         <div class="workstation" data-agent="maya" style="--accent:#ef4444;">
-          <div class="think-badge">Checking...</div>
+          <div class="think-badge">Researching…</div>
           <div class="speech-bubble" id="bubble-maya">Namaste Boss! Channel status aur uploads mere paas hain.</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
-              <path d="M72 95 C68 35, 172 35, 168 95 L176 155 C150 142, 90 142, 64 155 Z" fill="#1e1314"/>
-              <path d="M46 248 C48 188, 78 164, 120 164 C162 164, 192 188, 194 248 Z" fill="#dc2626"/>
-              <path d="M96 164 L120 212 L144 164 L132 164 L120 192 L108 164 Z" fill="#f8fafc"/>
-              <path d="M92 164 L120 218 L104 248 L72 248 Z" fill="#b91c1c"/>
-              <path d="M148 164 L120 218 L136 248 L168 248 Z" fill="#b91c1c"/>
-              <rect x="106" y="138" width="28" height="32" rx="10" fill="#e5a97c"/>
-              <defs><radialGradient id="skinMaya" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f7c8a0"/><stop offset="100%" stop-color="#d49365"/></radialGradient></defs>
-              <ellipse cx="120" cy="98" rx="44" ry="48" fill="url(#skinMaya)"/>
-              <path d="M76 92 C78 46, 162 46, 164 92 C152 68, 108 62, 76 92 Z" fill="#231416"/>
-              <rect x="86" y="88" width="29" height="20" rx="7" fill="rgba(255,255,255,0.12)" stroke="#111827" stroke-width="3.5"/>
-              <rect x="125" y="88" width="29" height="20" rx="7" fill="rgba(255,255,255,0.12)" stroke="#111827" stroke-width="3.5"/>
-              <line x1="115" y1="97" x2="125" y2="97" stroke="#111827" stroke-width="3.5"/>
-              <g class="eye-lid"><circle cx="101" cy="98" r="4.8" fill="#1e293b"/><circle cx="102.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <g class="eye-lid"><circle cx="139" cy="98" r="4.8" fill="#1e293b"/><circle cx="140.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <path class="mouth-idle" d="M108 122 Q120 132 132 122" fill="none" stroke="#991b1b" stroke-width="3.5" stroke-linecap="round"/>
-              <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7f1d1d"/>
-              <rect x="12" y="182" width="56" height="40" rx="7" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-              <polygon points="35,194 35,210 49,202" fill="#ef4444"/>
-            </svg>
+            <div class="char-3d-slot" data-3d-agent="maya"></div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Maya</span><span class="plate-role">YouTube Manager</span></div></div>
         </div>
 
         <!-- KAVYA -->
         <div class="workstation" data-agent="kavya" style="--accent:#f59e0b;">
-          <div class="think-badge">Designing...</div>
+          <div class="think-badge">Designing…</div>
           <div class="speech-bubble" id="bubble-kavya">High-CTR thumbnails aur bold hooks ready hain!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-              <path d="M70 96 C66 36, 174 36, 170 96 L180 148 L60 148 Z" fill="#2c1d18"/>
-              <path d="M46 248 C50 186, 80 164, 120 164 C160 164, 190 186, 194 248 Z" fill="#d97706"/>
-              <path d="M88 168 Q120 198 152 168 L148 186 Q120 208 92 186 Z" fill="#fbbf24"/>
-              <rect x="106" y="138" width="28" height="32" rx="10" fill="#e6ac80"/>
-              <defs><radialGradient id="skinKavya" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f9cea9"/><stop offset="100%" stop-color="#d5966a"/></radialGradient></defs>
-              <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinKavya)"/>
-              <ellipse cx="114" cy="56" rx="48" ry="18" transform="rotate(-10 114 56)" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
-              <circle cx="110" cy="39" r="5" fill="#b45309"/>
-              <g class="eye-lid"><circle cx="101" cy="98" r="5" fill="#1e293b"/><circle cx="102.5" cy="96" r="1.8" fill="#fff"/></g>
-              <g class="eye-lid"><circle cx="139" cy="98" r="5" fill="#1e293b"/><circle cx="140.5" cy="96" r="1.8" fill="#fff"/></g>
-              <path class="mouth-idle" d="M107 121 Q120 133 133 121" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
-              <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <rect x="172" y="182" width="56" height="42" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-              <circle cx="187" cy="200" r="6" fill="#22c55e"/><circle cx="201" cy="200" r="6" fill="#ef4444"/><circle cx="215" cy="200" r="6" fill="#facc15"/>
-              <rect x="182" y="212" width="36" height="4" rx="2" fill="#94a3b8"/>
-            </svg>
+            <div class="char-3d-slot" data-3d-agent="kavya"></div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Kavya</span><span class="plate-role">Design Director</span></div></div>
         </div>
 
         <!-- ROHAN -->
         <div class="workstation" data-agent="rohan" style="--accent:#22c55e;">
-          <div class="think-badge">Rendering...</div>
-          <div class="speech-bubble" id="bubble-rohan">60s 3D Remotion pipeline ready hai!</div>
+          <div class="think-badge">Rendering…</div>
+          <div class="speech-bubble" id="bubble-rohan">6 topic-matched 3D WebGL scenes ready hain!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-              <path d="M44 248 C48 184, 78 164, 120 164 C162 164, 192 184, 196 248 Z" fill="#15803d"/>
-              <path d="M88 164 Q120 198 152 164 L144 248 L96 248 Z" fill="#166534"/>
-              <line x1="108" y1="184" x2="108" y2="218" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
-              <line x1="132" y1="184" x2="132" y2="218" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
-              <rect x="106" y="138" width="28" height="32" rx="10" fill="#d99a6c"/>
-              <defs><radialGradient id="skinRohan" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f0bd93"/><stop offset="100%" stop-color="#c68658"/></radialGradient></defs>
-              <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinRohan)"/>
-              <path d="M76 86 C76 42, 166 42, 166 86 C158 64, 134 56, 114 62 C98 58, 84 68, 76 86 Z" fill="#171717"/>
-              <path d="M72 98 C72 38, 168 38, 168 98" fill="none" stroke="#0f172a" stroke-width="8"/>
-              <rect x="64" y="82" width="16" height="36" rx="8" fill="#22c55e" stroke="#052e16" stroke-width="2"/>
-              <rect x="160" y="82" width="16" height="36" rx="8" fill="#22c55e" stroke="#052e16" stroke-width="2"/>
-              <g class="eye-lid"><circle cx="101" cy="98" r="5" fill="#1e293b"/><circle cx="102.5" cy="96" r="1.8" fill="#fff"/></g>
-              <g class="eye-lid"><circle cx="139" cy="98" r="5" fill="#1e293b"/><circle cx="140.5" cy="96" r="1.8" fill="#fff"/></g>
-              <path class="mouth-idle" d="M108 122 Q120 131 132 122" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/>
-              <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <rect x="10" y="182" width="58" height="42" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
-              <rect x="20" y="202" width="6" height="14" fill="#22c55e"/><rect x="31" y="196" width="6" height="20" fill="#ef4444"/><rect x="42" y="190" width="6" height="26" fill="#22c55e"/><rect x="53" y="187" width="6" height="29" fill="#4ade80"/>
-            </svg>
+            <div class="char-3d-slot" data-3d-agent="rohan"></div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Rohan</span><span class="plate-role">3D Video Editor</span></div></div>
         </div>
 
         <!-- ARJUN -->
         <div class="workstation" data-agent="arjun" style="--accent:#38bdf8;">
-          <div class="think-badge">Analyzing...</div>
-          <div class="speech-bubble" id="bubble-arjun">Nifty & BankNifty trends track ho rahe hain!</div>
+          <div class="think-badge">Analyzing…</div>
+          <div class="speech-bubble" id="bubble-arjun">20 PDF books & fresh trends track ho rahe hain!</div>
           <div class="char-stage">
             <div class="char-halo"></div>
             <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
-            <svg class="char-svg" viewBox="0 0 240 250">
-              <rect x="64" y="108" width="112" height="130" rx="28" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-              <path d="M46 248 C50 186, 80 164, 120 164 C160 164, 190 186, 194 248 Z" fill="#0284c7"/>
-              <path d="M98 164 L120 218 L142 164 Z" fill="#e0f2fe"/>
-              <path d="M116 172 L124 172 L128 228 L120 240 L112 228 Z" fill="#0f172a"/>
-              <rect x="106" y="138" width="28" height="32" rx="10" fill="#de9e70"/>
-              <defs><radialGradient id="skinArjun" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#f2c096"/><stop offset="100%" stop-color="#c9885b"/></radialGradient></defs>
-              <ellipse cx="120" cy="98" rx="43" ry="47" fill="url(#skinArjun)"/>
-              <path d="M77 88 C76 42, 166 42, 164 88 C154 66, 128 58, 77 88 Z" fill="#1c1917"/>
-              <circle cx="101" cy="98" r="14" fill="rgba(56,189,248,0.12)" stroke="#0f172a" stroke-width="3"/>
-              <circle cx="139" cy="98" r="14" fill="rgba(56,189,248,0.12)" stroke="#0f172a" stroke-width="3"/>
-              <line x1="115" y1="98" x2="125" y2="98" stroke="#0f172a" stroke-width="3"/>
-              <g class="eye-lid"><circle cx="101" cy="98" r="4.8" fill="#1e293b"/><circle cx="102.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <g class="eye-lid"><circle cx="139" cy="98" r="4.8" fill="#1e293b"/><circle cx="140.5" cy="96.5" r="1.6" fill="#fff"/></g>
-              <path class="mouth-idle" d="M108 122 Q120 130 132 122" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/>
-              <ellipse class="mouth-talk" cx="120" cy="125" rx="10" ry="7" fill="#7c2d12"/>
-              <rect x="172" y="182" width="56" height="42" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <polyline points="180,214 192,205 204,208 220,190" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="220" cy="190" r="3.5" fill="#4ade80"/>
-            </svg>
+            <div class="char-3d-slot" data-3d-agent="arjun"></div>
           </div>
           <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Arjun</span><span class="plate-role">Research & Growth</span></div></div>
+        </div>
+
+        <!-- VIKRAM (NEW 5TH EMPLOYEE: QA & SAFE-ZONE REVIEWER) -->
+        <div class="workstation" data-agent="vikram" style="--accent:#a855f7;">
+          <div class="think-badge">Scanning QA…</div>
+          <div class="speech-bubble" id="bubble-vikram">Main har rendered video scan karke hi upload approve karta hoon!</div>
+          <div class="char-stage">
+            <div class="char-halo"></div>
+            <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+            <div class="char-3d-slot" data-3d-agent="vikram"></div>
+          </div>
+          <div class="desk-surface"><div class="desk-plate"><span class="plate-dot"></span><span class="plate-name">Vikram</span><span class="plate-role">QA Reviewer</span></div></div>
         </div>
       </div>
 
@@ -727,6 +686,7 @@
         <button class="mode-pill" data-target="kavya">Kavya</button>
         <button class="mode-pill" data-target="rohan">Rohan</button>
         <button class="mode-pill" data-target="arjun">Arjun</button>
+        <button class="mode-pill" data-target="vikram">Vikram QA</button>
       </div>
     </section>
 
@@ -742,6 +702,7 @@
         <button class="chip webgl" data-cmd="LAUNCH_WEBGL_3D">✨ 3D WebGL Short</button>
         <button class="chip cta" data-cmd="AUTO_LAUNCH">🚀 Classic Remotion Short</button>
         <a class="chip colab" href="https://colab.research.google.com/drive/1oPUIH5_BnL-gMYyC_4TpxnYK2RLlFVfI" target="_blank" rel="noopener">📓 Colab 3D ↗</a>
+        <button class="chip" data-cmd="Vikram last rendered video ki QA report aur safe-zone status batao">🛡️ QA Audit</button>
         <button class="chip" data-cmd="Arjun aaj Book se koi 5 fresh unique Shorts topics batao jise main select kar sakun">💡 5 Fresh Topics</button>
         <button class="chip" data-cmd="QUICK_BOOK_DRIVE">📚 Konsi Book / G-Drive</button>
         <button class="chip" data-cmd="UPLOAD_LATEST_DRIVE">⬆️ Latest Video Upload Karo</button>
@@ -868,6 +829,10 @@
       arjun: {
         id: "arjun", name: "Arjun", role: "Research & Growth", color: "#38bdf8", pitch: 0.96, rate: 0.98, ttsVoice: "Charon",
         system: `You are Arjun, Market Research & Growth Strategist for ArthPixel Learn. You manage the 20 Google Drive PDF books (10 unique videos per book, auto-advance!) feeding both the new Three.js 3D WebGL pipeline and Classic Remotion pipeline. When asked for topics (e.g. "5 topics batao"), ALWAYS give 5 concrete, fresh, numbered Nifty/BankNifty/Options topics from the ACTIVE book (avoiding already-used topics) so Boss can pick one! ${STRICT_LANG_RULE}`
+      },
+      vikram: {
+        id: "vikram", name: "Vikram", role: "QA Reviewer", color: "#a855f7", pitch: 0.90, rate: 1.0, ttsVoice: "Charon",
+        system: `You are Vikram, strict AI Video QA & Compliance Reviewer (5th Employee) for ArthPixel Learn! After every 3D WebGL video renders in generate_3d_webgl.yml, you inspect 6 keyframes using Gemini Vision + ffmpeg technical checks: (1) Does the 3D scene ACTUALLY match the topic (e.g. IV/Range = Gaussian Bell Curve, NOT EMA candles!)? (2) Are captions cleanly ABOVE the bottom 22% YouTube Shorts @ArthPixelLearn overlay? (3) Exact 60.00s duration, crisp audio, zero duplicate topics/scenes. If rejected, you auto-block upload & trigger automatic regeneration! Report EXACT live LAST VIKRAM QA REPORT from context honestly! ${STRICT_LANG_RULE}`
       }
     };
 
@@ -1255,11 +1220,20 @@
 - Auto Comment Reply: ${gp.auto_comment_reply || "ACTIVE every 6h via comment_reply.yml"} | Skills Installed: ${gp.installed_skills_count || 24}`;
 
       const enginesTxt = `\n\nVIDEO ENGINES AVAILABLE (DO NOT CONFUSE!):
-- NEW True 3D WebGL (Three.js + Playwright + FFmpeg + 1-call gemini-3.8-flash-tts + millisecond word-locked captions): workflow "generate_3d_webgl.yml" via "✨ 3D WebGL Short" button (100% hands-free -> Drive + 9:16 thumb + YouTube ${cfg.privacy || "public"} upload, ~9-12 min).
+- NEW True 3D WebGL (6 topic-matched 3D scenes: iv_range Bell Curve, option_payoff OI/Tent, breakout_sr Laser Walls, candle_pattern Pedestals, risk_sl Shield/Cubes, ema_crossover Ribbons + raised YouTube Shorts safe-zone captions + Vikram QA auto-retry gate!): workflow "generate_3d_webgl.yml" via "✨ 3D WebGL Short" button (100% hands-free -> QA gate -> Drive + 9:16 thumb + YouTube ${cfg.privacy || "public"} upload).
 - Classic Remotion 3D: workflow "generate_video.yml" via "🚀 Classic Remotion Short" button (untouched, still active!).
-- Manual Google Colab 3D Notebook: "📓 Colab 3D ↗" button -> https://colab.research.google.com/drive/1oPUIH5_BnL-gMYyC_4TpxnYK2RLlFVfI (opens notebook; Boss taps Run all manually -> renders MP4 to Drive + downloads to phone; YouTube auto-upload is NOT wired into Colab yet).`;
+- Manual Google Colab 3D Notebook: "📓 Colab 3D ↗" button -> https://colab.research.google.com/drive/1oPUIH5_BnL-gMYyC_4TpxnYK2RLlFVfI (manual Run all -> saves MP4 to Drive; no YT auto-upload on Colab).`;
 
-      return chTxt + gdTxt + growthTxt + enginesTxt + ledgerTxt;
+      const qr = officeMemory?.last_qa_report || null;
+      const qaTxt = qr
+        ? `\n\nLAST VIKRAM QA REPORT:
+- Verdict: ${qr.approved ? "APPROVED ✅" : "REJECTED ❌"} (${qr.score || 0}/10)
+- Topic: "${qr.topic || "N/A"}" | Scene: ${qr.scene_type || "N/A"} | Engine: ${qr.engine_used || "deterministic"}
+- Safe-zone OK: ${qr.safe_zone_ok ? "YES" : "NO"} | Topic-Visual Match: ${qr.visual_matches_topic ? "YES" : "NO"} | Duplicate OK: ${qr.duplicate_ok ? "YES" : "NO"}
+- Issues: ${(qr.issues || []).join("; ") || "None"}`
+        : `\n\nLAST VIKRAM QA REPORT: Waiting for first Vikram-gated 3D WebGL run (bad IV video TIPMI1P0QUA deleted from YouTube & Drive; fresh iv_range 3D replacement triggered!).`;
+
+      return chTxt + gdTxt + growthTxt + enginesTxt + qaTxt + ledgerTxt;
     }
 
     function formatChatText(text) {
@@ -1271,19 +1245,24 @@
     }
 
     function setActiveVisual(agentId, mode = "idle", text = "") {
+      window.__OFFICE_AGENT_STATE = window.__OFFICE_AGENT_STATE || {};
       document.querySelectorAll(".workstation").forEach((el) => {
         const id = el.dataset.agent;
         el.classList.remove("speaking", "thinking", "dimmed");
         if (agentId && agentId !== "none") {
           if (id === agentId) {
             el.classList.add(mode);
+            window.__OFFICE_AGENT_STATE[id] = mode;
             if (text) {
               const shortBubble = text.length > 92 ? text.slice(0, 90).replace(/\s+\S*$/, "") + "…" : text;
               document.getElementById(`bubble-${id}`).textContent = shortBubble;
             }
           } else {
             el.classList.add("dimmed");
+            window.__OFFICE_AGENT_STATE[id] = "idle";
           }
+        } else {
+          window.__OFFICE_AGENT_STATE[id] = "idle";
         }
       });
     }
@@ -2010,11 +1989,12 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       if (/\barjun\b/.test(l)) named.push("arjun");
       if (/\bkavya\b/.test(l)) named.push("kavya");
       if (/\brohan\b/.test(l)) named.push("rohan");
+      if (/\bvikram\b/.test(l)) named.push("vikram");
       if (named.length > 0) return named;
 
       // 2. Full team discussion when user addresses the whole room!
       if (/\b(team|sab|sabko|sabhi|meeting|plan|brainstorm|discuss|everyone|all)\b/.test(l)) {
-        return ["maya", "arjun", "kavya", "rohan"];
+        return ["maya", "arjun", "kavya", "rohan", "vikram"];
       }
 
       // 3. Topic-aware routing (can bring 2 teammates sequentially if question spans 2 roles!)
@@ -2022,7 +2002,8 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
       if (/status|views|likes|sub|upload|revenue|channel|schedule|run/.test(l)) picks.push("maya");
       if (/topic|idea|research|trend|book|pdf|drive|grow|1000|1k|strategy|nifty|banknifty/.test(l)) picks.push("arjun");
       if (/thumb|design|color|title|hook|caption|layout/.test(l)) picks.push("kavya");
-      if (/edit|render|3d|remotion|voice|script|kitne video|banaye|audio|puck|kore/.test(l)) picks.push("rohan");
+      if (/edit|render|3d|remotion|webgl|three\.?js|voice|script|kitne video|banaye|audio|puck|kore/.test(l)) picks.push("rohan");
+      if (/qa|review|reject|approv|safe.?zone|check|audit|quality|galat|overlap|vikram/.test(l)) picks.push("vikram");
       if (picks.length > 0) return picks.slice(0, 3);
 
       // 4. Casual greeting / general chat -> Maya greets naturally
@@ -2437,6 +2418,236 @@ Reply as ${ag.name} (${ag.role}) directly to the Boss's exact message:`;
     loadGdriveStatus();
     fetchRuns();
     loadSharedMemory();
+  </script>
+  <!-- SINGLE-CONTEXT THREE.JS MUSE-AI-STYLE 3D AVATAR STUDIO -->
+  <canvas id="studio3dCanvas"></canvas>
+  <script type="module">
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+      const canvas = document.getElementById("studio3dCanvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setScissorTest(true);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      const SPECS = {
+        maya:   { accent: 0xef4444, body: 0x991b1b, skin: 0xf4c29a, hair: 0x1e1314, acc: "headset" },
+        kavya:  { accent: 0xf59e0b, body: 0xb45309, skin: 0xf6c7a1, hair: 0x2a1a16, acc: "beret" },
+        rohan:  { accent: 0x22c55e, body: 0x15803d, skin: 0xecb98f, hair: 0x171717, acc: "phones" },
+        arjun:  { accent: 0x38bdf8, body: 0x0369a1, skin: 0xf0be95, hair: 0x1c1917, acc: "glasses" },
+        vikram: { accent: 0xa855f7, body: 0x6d28d9, skin: 0xebb78b, hair: 0x111827, acc: "visor" },
+      };
+
+      const rigs = {};
+      Object.entries(SPECS).forEach(([id, sp], idx) => {
+        const scene = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+        cam.position.set(0, 1.35, 5.2);
+        cam.lookAt(0, 0.95, 0);
+
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+        const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 5, 5); scene.add(key);
+        const rim = new THREE.PointLight(sp.accent, 6.5, 10); rim.position.set(-2.2, 2.2, 2.0); scene.add(rim);
+
+        const root = new THREE.Group();
+        scene.add(root);
+
+        // Soft glowing base halo disc
+        const disc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.15, 1.25, 0.1, 32),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: sp.accent, emissiveIntensity: 0.25, roughness: 0.3, metalness: 0.65 })
+        );
+        disc.position.y = -0.35; root.add(disc);
+
+        // Rounded Muse-style torso
+        const torso = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.62, 0.62, 10, 20),
+          new THREE.MeshStandardMaterial({ color: sp.body, emissive: sp.accent, emissiveIntensity: 0.12, roughness: 0.32, metalness: 0.18 })
+        );
+        torso.position.y = 0.42; root.add(torso);
+        // Sleek white collar badge
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 10, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+        collar.rotation.x = Math.PI / 2 - 0.15; collar.position.set(0, 0.98, 0.06); root.add(collar);
+
+        // Head group (nods, tilts, looks at laptop while thinking!)
+        const headG = new THREE.Group(); headG.position.y = 1.56; root.add(headG);
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.56, 28, 24),
+          new THREE.MeshStandardMaterial({ color: sp.skin, roughness: 0.42, metalness: 0.05 })
+        );
+        head.scale.set(1.0, 1.04, 0.95); headG.add(head);
+
+        // Stylized sculpted hair cap
+        const hair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.585, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+          new THREE.MeshStandardMaterial({ color: sp.hair, roughness: 0.5 })
+        );
+        hair.position.set(0, 0.06, -0.05); hair.rotation.x = -0.18; headG.add(hair);
+
+        // Expressive glossy visor/eyes plate (Muse-AI signature look!)
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const eyeGlow = new THREE.MeshBasicMaterial({ color: sp.accent });
+        const eyeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.06, 6, 12), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+        eyeL.position.set(-0.2, 0.04, 0.49);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.2;
+        const shineL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); shineL.position.set(-0.18, 0.08, 0.545);
+        const shineR = shineL.clone(); shineR.position.x = 0.22;
+        headG.add(eyeL, eyeR, shineL, shineR);
+
+        // Animated glowing mouth bar for speech
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.06), eyeGlow);
+        mouth.position.set(0, -0.18, 0.51); headG.add(mouth);
+
+        // Unique Signature Accessories per Employee
+        let scannerBeam = null;
+        if (sp.acc === "headset") {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.045, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 }));
+          headG.add(band);
+          const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.8 }));
+          mic.rotation.z = 1.1; mic.position.set(0.38, -0.22, 0.35); headG.add(mic);
+        } else if (sp.acc === "beret") {
+          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.18, 24), new THREE.MeshStandardMaterial({ color: sp.accent, roughness: 0.4 }));
+          beret.position.set(-0.08, 0.52, -0.02); beret.rotation.z = 0.2; headG.add(beret);
+        } else if (sp.acc === "phones") {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+          const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 16), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.5 }));
+          earL.rotation.z = Math.PI / 2; earL.position.set(-0.58, 0.02, 0);
+          const earR = earL.clone(); earR.position.x = 0.58;
+          headG.add(band, earL, earR);
+        } else if (sp.acc === "glasses") {
+          const gL = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.026, 8, 20), new THREE.MeshBasicMaterial({ color: sp.accent }));
+          gL.position.set(-0.2, 0.04, 0.52);
+          const gR = gL.clone(); gR.position.x = 0.2;
+          const br = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: sp.accent }));
+          br.position.set(0, 0.04, 0.52);
+          headG.add(gL, gR, br);
+        } else if (sp.acc === "visor") {
+          const vis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 0.18), new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: 0.7, transparent: true, opacity: 0.65 }));
+          vis.position.set(0, 0.06, 0.48); headG.add(vis);
+        }
+
+        // Articulated Arms + Hands
+        const armMat = new THREE.MeshStandardMaterial({ color: sp.body, roughness: 0.35 });
+        const handMat = new THREE.MeshStandardMaterial({ color: sp.skin, roughness: 0.45 });
+        const armL = new THREE.Group(); armL.position.set(-0.72, 0.76, 0.08);
+        const armLM = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.42, 6, 12), armMat); armLM.position.y = -0.22;
+        const handL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), handMat); handL.position.y = -0.46;
+        armL.add(armLM, handL); root.add(armL);
+        const armR = armL.clone(); armR.position.x = 0.72; root.add(armR);
+
+        // Muse-AI Researching OPEN 3D LAPTOP (pops up smoothly when thinking/researching!)
+        const laptopG = new THREE.Group(); laptopG.position.set(0, 0.05, 0.88);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.72), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 }));
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.76, 0.05), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.25 }));
+        lid.position.set(0, 0.36, -0.34); lid.rotation.x = 0.22;
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.64), new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0.9 }));
+        screen.position.set(0, 0.36, -0.31); screen.rotation.x = 0.22;
+        // Back glow logo facing viewer
+        const backGlow = new THREE.Mesh(new THREE.CircleGeometry(0.14, 16), new THREE.MeshBasicMaterial({ color: sp.accent, side: THREE.DoubleSide }));
+        backGlow.position.set(0, 0.36, -0.375);
+        laptopG.add(base, lid, screen, backGlow);
+        laptopG.scale.setScalar(0.01);
+        root.add(laptopG);
+
+        // Vikram's floating 9:16 mini phone safe-zone scanner holo!
+        let qaFrame = null;
+        if (id === "vikram") {
+          qaFrame = new THREE.Group(); qaFrame.position.set(1.05, 1.45, 0.45);
+          const phone = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.82, 0.04), new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true }));
+          scannerBeam = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          qaFrame.add(phone, scannerBeam);
+          root.add(qaFrame);
+        }
+
+        // Speaking Sound-Wave Halo Ring
+        const waveRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 10, 40), new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0 }));
+        waveRing.position.y = 1.52; root.add(waveRing);
+
+        rigs[id] = { scene, cam, root, headG, eyeL, eyeR, mouth, armL, armR, laptopG, waveRing, rim, qaFrame, scannerBeam, phase: idx * 1.37, lapPop: 0.01 };
+      });
+
+      function resizeCanvas() {
+        const w = window.innerWidth, h = window.innerHeight;
+        if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+          renderer.setSize(w, h, false);
+        }
+      }
+
+      const slots = [...document.querySelectorAll(".char-3d-slot")];
+      function animate(ms) {
+        const t = ms * 0.001;
+        resizeCanvas();
+        const viewH = window.innerHeight;
+        renderer.setScissorTest(false);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.setScissorTest(true);
+
+        const stMap = window.__OFFICE_AGENT_STATE || {};
+        for (const el of slots) {
+          const id = el.dataset["3dAgent"];
+          const rig = rigs[id];
+          if (!rig) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 10 || r.height < 10 || r.bottom < 0 || r.top > viewH) continue;
+
+          const mode = stMap[id] || "idle";
+          const ph = t + rig.phase;
+          const thinking = mode === "thinking";
+          const speaking = mode === "speaking";
+
+          // Muse-AI style breathing, blinking & posture!
+          rig.root.position.y = Math.sin(ph * 1.9) * 0.05;
+          rig.root.rotation.y = thinking ? Math.sin(ph * 1.4) * 0.12 : Math.sin(ph * 0.7) * 0.18;
+          const blink = (Math.sin(ph * 0.85) > 0.985) ? 0.12 : 1.0;
+          rig.eyeL.scale.y = blink; rig.eyeR.scale.y = blink;
+
+          // Pull up glowing OPEN 3D LAPTOP & type when thinking/researching!
+          const targetLap = thinking ? 1.02 : (speaking ? 0.42 : 0.01);
+          rig.lapPop += (targetLap - rig.lapPop) * 0.12;
+          rig.laptopG.visible = rig.lapPop > 0.05;
+          rig.laptopG.scale.setScalar(rig.lapPop);
+          if (thinking) {
+            rig.headG.rotation.x = 0.24 + Math.sin(ph * 3.0) * 0.04;
+            rig.armL.rotation.x = -0.95 + Math.sin(ph * 18) * 0.12;
+            rig.armR.rotation.x = -0.95 + Math.cos(ph * 18) * 0.12;
+          } else if (speaking) {
+            rig.headG.rotation.x = Math.sin(ph * 8.5) * 0.09;
+            rig.armL.rotation.x = -0.35 + Math.sin(ph * 5) * 0.18;
+            rig.armR.rotation.x = -0.45 + Math.cos(ph * 5) * 0.18;
+          } else {
+            rig.headG.rotation.x = Math.sin(ph * 1.1) * 0.04;
+            rig.armL.rotation.x = -0.15 + Math.sin(ph * 1.4) * 0.04;
+            rig.armR.rotation.x = -0.15 + Math.cos(ph * 1.4) * 0.04;
+          }
+
+          // Speaking waveform mouth & glowing sound ring
+          rig.mouth.scale.y = speaking ? (1.0 + Math.abs(Math.sin(ph * 16)) * 2.8) : 0.65;
+          rig.waveRing.material.opacity = speaking ? (0.45 + Math.sin(ph * 10) * 0.3) : (thinking ? 0.22 : 0.0);
+          rig.waveRing.scale.setScalar(speaking ? (1.05 + Math.sin(ph * 8) * 0.14) : 1.0);
+          rig.rim.intensity = speaking ? 10.5 : (thinking ? 8.5 : 5.2);
+
+          // Vikram QA sweeping scanner laser beam!
+          if (rig.scannerBeam) {
+            rig.qaFrame.rotation.y = Math.sin(ph * 1.2) * 0.35;
+            rig.scannerBeam.position.y = Math.sin(ph * (thinking ? 5.5 : 2.1)) * 0.34;
+          }
+
+          const yBottom = viewH - r.bottom;
+          rig.cam.aspect = r.width / r.height;
+          rig.cam.updateProjectionMatrix();
+          renderer.setViewport(r.left, yBottom, r.width, r.height);
+          renderer.setScissor(r.left, yBottom, r.width, r.height);
+          renderer.render(rig.scene, rig.cam);
+        }
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+      console.log("✅ Muse-style 3D Office Studio active (5 employees, 1 WebGL context)");
+    } catch (e) {
+      console.warn("3D Office fallback:", e);
+    }
   </script>
 </body>
 </html>
